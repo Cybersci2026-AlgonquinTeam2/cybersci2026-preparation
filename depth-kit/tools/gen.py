@@ -105,7 +105,7 @@ def chat(url, model, system, user, num_ctx, temp, num_predict, seed, extra=None)
     body = json.dumps({"model": model, "stream": False, "think": False,
                        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
                        "options": opts}).encode()
-    r = json.load(urllib.request.urlopen(urllib.request.Request(url + "/api/chat", body, {"Content-Type": "application/json"}), timeout=3600))
+    r = json.load(urllib.request.urlopen(urllib.request.Request(url + "/api/chat", body, {"Content-Type": "application/json"}), timeout=14400))
     return re.sub(r"^<think>.*?</think>\s*", "", r["message"]["content"].strip(), flags=re.S), r.get("eval_count", 0)
 
 
@@ -169,6 +169,14 @@ def main():
         for kind, n in units:
             if only and n not in only and not (kind == "core" and n in only):
                 continue
+            ck = topic / "units" / f"{kind}{n}.json"
+            if ck.exists():   # resume: a unit saved by an earlier run of this candidate is reused, not regenerated
+                saved = json.loads(ck.read_text(encoding="utf-8"))
+                if saved["entry"]["model"] == model:
+                    parts_text[(kind, n)] = saved["text"]
+                    prov.append(saved["entry"])
+                    print(f"cand-{k:02d} {kind}{n}: resumed from checkpoint", flush=True)
+                    continue
             if kind == "core":
                 title, words, how, checks = CORE[n]
                 heading, example_full = f"## {n}. {title}", core.get(n, "")
@@ -188,7 +196,11 @@ def main():
             best, attempts = None, []
             for i in range(bo):
                 t1 = time.time()
-                text, toks = chat(url, model, system, user, M["num_ctx"], M["temperature"], int(words * 3.2) + 600, 1000 * k + 10 * n + i, extra)
+                try:
+                    text, toks = chat(url, model, system, user, M["num_ctx"], M["temperature"], int(words * 3.2) + 600, 1000 * k + 10 * n + i, extra)
+                except Exception as e:   # a timed-out or refused call counts as a failed attempt; the run goes on
+                    attempts.append({"attempt": i + 1, "tokens": 0, "seconds": round(time.time() - t1), "failures": [f"model call failed: {type(e).__name__}"]})
+                    continue
                 if not text.startswith("#"):
                     text = heading + "\n\n" + text
                 fails = unit_checks(text, heading, checks, example_full, cfg)
@@ -197,9 +209,13 @@ def main():
                     best = (text, fails)
                 if not fails:
                     break
+            if best is None:
+                best = (heading + "\n\n[unit not generated: every model call failed]", ["model call failed"])
             parts_text[(kind, n)] = best[0]
             prov.append({"unit": f"{kind}{n}", "title": title, "model": model, "temperature": M["temperature"], "num_ctx": M["num_ctx"],
                          "prompt_sha256_16": phash, "pack_sha256_16": pack_hash, "passages": len(passages), "attempts": attempts, "kept_failures": best[1]})
+            ck.parent.mkdir(exist_ok=True)
+            ck.write_text(json.dumps({"text": best[0], "entry": prov[-1]}, indent=1), encoding="utf-8")
             print(f"cand-{k:02d} {kind}{n} {title}: {len(attempts)} attempt(s), kept failures: {best[1]}", flush=True)
         # assemble the nine files
         fm = (f"---\nid: {spec['id']}\ntitle: \"{spec['title']}\"\ncategory: {spec['category']}\nlevel: {spec['level']}\nstatus: proposed\n"
