@@ -21,6 +21,8 @@ sys.path.insert(0, str(Path(__file__).parent))
 import gatelib as L  # noqa: E402
 import kitconfig  # noqa: E402
 import retrieve  # noqa: E402
+import fixers  # noqa: E402
+import mastery  # noqa: E402
 
 # (title, target words, instruction, [(regex, minimum count), ...])  regexes are matched per line (re.M) on the candidate text
 CORE = {
@@ -52,6 +54,7 @@ RULES = """You write one unit of a study topic for a learner moving from novice 
 - Facts about the subject come ONLY from the SOURCE PASSAGES. When unsure write VERIFY. Never invent options, outputs, numbers, versions or quotes.
 - Never write command output: in ```lab blocks write only lines starting '$ ' with the command. The harness runs them on the sample data and adds the real output.
 - In prose do not state specific counts or results of commands.
+- Every "$ " line must be a real, complete command. Never write placeholders such as "..." or "<command>".
 - Lab commands may use only these programs, one pipeline per line, no redirects or semicolons: {tools}.
 - Do NOT copy wording from the format example; copy only its shape. Use the topic's own data and terms.
 - Start with the exact heading line given and output only that unit, in Markdown."""
@@ -67,7 +70,7 @@ def skeleton(text):
             seen_rows = 0
             continue
         if in_code:
-            out.append(ln if (not ln.startswith("$ ")) else "$ ...")
+            out.append(ln if (not ln.startswith("$ ")) else "$ <one allowed command>")
             continue
         if ln.startswith("#"):
             out.append(ln)
@@ -109,8 +112,24 @@ def chat(url, model, system, user, num_ctx, temp, num_predict, seed, extra=None)
     return re.sub(r"^<think>.*?</think>\s*", "", r["message"]["content"].strip(), flags=re.S), r.get("eval_count", 0)
 
 
-def unit_checks(text, heading, checks, example, cfg):
+def unit_checks(text, heading, checks, example, cfg, words=None, spec=None, pack_norm=None):
     fails = []
+    if words and len(text.split()) < 0.8 * words:
+        fails.append(f"too short: {len(text.split())} words, about {words} needed")
+    for t in (spec or {}).get("must_not_contain", []):
+        if re.search(re.escape(t), text, re.I):
+            fails.append(f"mentions '{t}', which belongs to another topic")
+    rows = [x for x in text.splitlines() if re.match(r"\| C\d+ \|", x)]
+    for x in rows:
+        if x.count("|") != 6:
+            fails.append(f"claims row {x[:8].strip()} must have exactly five cells")
+            continue
+        cells = [c.strip() for c in x.strip().strip("|").split("|")]
+        cid, quote, status = cells[0], cells[2], cells[3]
+        if status not in ("Read", "Listing read", "Run", "Not run"):
+            fails.append(f"claims row {cid}: status must be Read, Listing read, Run or Not run")
+        elif status in ("Read", "Listing read") and not quote.upper().startswith("VERIFY") and pack_norm is not None and (len(L.norm(quote.strip('"')).split()) < 8 or L.norm(quote.strip('"')) not in pack_norm):
+            fails.append(f"claims row {cid}: the quote is not an exact 8+ word run from the source passages; write VERIFY instead")
     if not text.startswith(heading.split("\n")[0][:12]):
         fails.append("heading")
     low = L.strip_code(text).lower()
@@ -143,6 +162,9 @@ def main():
     ap.add_argument("--url")
     ap.add_argument("--best-of", type=int)
     ap.add_argument("--only", help="comma list of units to generate, e.g. 1,2,6 (testing)")
+    ap.add_argument("--redo", help="comma list of units to regenerate even if checkpointed, e.g. core8,ext7")
+    ap.add_argument("--feedback", help="JSON file {unit: [failure strings]} appended to that unit's prompt")
+    ap.add_argument("--round", type=int, default=0, help="repair round; changes the sampling seed")
     ap.add_argument("--cpu", action="store_true", help="run the model on CPU and system RAM (Ollama num_gpu=0); also set by env GEN_CPU=1")
     ap.add_argument("--threads", type=int, default=32)
     ap.add_argument("--config")
@@ -156,6 +178,9 @@ def main():
     pack = Path(a.pack).read_text(encoding="utf-8", errors="ignore")
     pack_hash = hashlib.sha256(pack.encode()).hexdigest()[:16]
     system = RULES.format(banned=", ".join(cfg["banned_words"]), tools=", ".join(spec["allowed_tools"]))
+    redo = set((a.redo or "").split(","))
+    feedback = json.loads(Path(a.feedback).read_text(encoding="utf-8")) if a.feedback else {}
+    pack_norm = L.norm(pack)
     only = {int(x) for x in a.only.split(",")} if a.only else None
     out = Path(a.out)
     out.mkdir(parents=True, exist_ok=True)
@@ -170,7 +195,7 @@ def main():
             if only and n not in only and not (kind == "core" and n in only):
                 continue
             ck = topic / "units" / f"{kind}{n}.json"
-            if ck.exists():   # resume: a unit saved by an earlier run of this candidate is reused, not regenerated
+            if ck.exists() and f"{kind}{n}" not in redo:   # resume: a unit saved by an earlier run of this candidate is reused, not regenerated
                 saved = json.loads(ck.read_text(encoding="utf-8"))
                 if saved["entry"]["model"] == model:
                     parts_text[(kind, n)] = saved["text"]
@@ -192,19 +217,27 @@ def main():
                     f"SOURCE PASSAGES (the only allowed source of subject facts; quote 8+ consecutive words verbatim for Read claims):\n" + "\n---\n".join(passages) +
                     f"\n\nFORMAT EXAMPLE (structure only, from a different topic; copy the shape, not the words):\n<example>\n{example}\n</example>\n\n"
                     f"NOW WRITE the unit '{title}'. Required content: {how} Aim for about {words} words. Begin with the line: {heading}")
+            fb = feedback.get(f"{kind}{n}")
+            if fb:
+                user += "\n\nYOUR PREVIOUS ATTEMPT AT THIS UNIT FAILED THESE CHECKS. Write the whole unit again and fix every one of them:\n- " + "\n- ".join(fb[:12])
             phash = hashlib.sha256((system + user).encode()).hexdigest()[:16]
             best, attempts = None, []
             for i in range(bo):
                 t1 = time.time()
                 try:
-                    text, toks = chat(url, model, system, user, M["num_ctx"], M["temperature"], int(words * 3.2) + 600, 1000 * k + 10 * n + i, extra)
+                    text, toks = chat(url, model, system, user, M["num_ctx"], M["temperature"], int(words * 3.2) + 600, 1000 * k + 10 * n + i + 100000 * a.round, extra)
                 except Exception as e:   # a timed-out or refused call counts as a failed attempt; the run goes on
                     attempts.append({"attempt": i + 1, "tokens": 0, "seconds": round(time.time() - t1), "failures": [f"model call failed: {type(e).__name__}"]})
                     continue
                 if not text.startswith("#"):
                     text = heading + "\n\n" + text
-                fails = unit_checks(text, heading, checks, example_full, cfg)
-                attempts.append({"attempt": i + 1, "tokens": toks, "seconds": round(time.time() - t1), "failures": fails})
+                text, fixes = fixers.sanitize(text, cfg, pack_norm)
+                if kind == "core" and n == 14:
+                    text, filled = mastery.fill_mastery(text, spec, url, model, M["num_ctx"], chat, extra)
+                    if filled:
+                        fixes["mastery_rows_written_to_template"] = filled
+                fails = unit_checks(text, heading, checks, example_full, cfg, words, spec, pack_norm)
+                attempts.append({"attempt": i + 1, "tokens": toks, "seconds": round(time.time() - t1), "failures": fails, "fixes": fixes})
                 if best is None or len(fails) < len(best[1]):
                     best = (text, fails)
                 if not fails:
