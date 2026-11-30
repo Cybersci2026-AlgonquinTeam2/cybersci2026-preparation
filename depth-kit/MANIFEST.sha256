@@ -17,7 +17,7 @@ ffa6f0a4b80759b3c32d39941f125296f386ce721ad8e6a7e820016623dd0ac1 *./example/seed
 35ae92b9dbd5d17ee881f7df9581035953db71e76a7259ed1864b08844091a2f *./example/spec/K-CSV01.json
 9836ac1f593c6203a67108de3d31b884eff02f277e39625de713907ec1ea074e *./example/spec/K-FMT01.json
 f270619f0481380722ccc4f2ef212f486d03ba370dc39524a8b60dfb6fdef19f *./example/spec/K-JSN01.json
-110c93a7ab815efa20158ace825459df4a59b8f3233b470f94ad5382b171363c *./example/spec/K-LOG01.json
+bfe286a1ff3f6d500edcfc786de773b1928dd44453186f0858297f38790cb48a *./example/spec/K-LOG01.json
 2224f8f8e342713abe9d31c5f222e3fdc630cbc155237c51340b73c4b35ec496 *./example/spec/K-PRC01.json
 349c8ace6114d4a29efe1fc0bdd711c1ec6e00ba5746f4208bb6e9641bb88341 *./example/spec/K-RGX01.json
 457e15007da6731279839bfb901032ca614dbb52fa844f4125eb0dd1131763e4 *./example/spec/K-SET01.json
@@ -26,7 +26,7 @@ f270619f0481380722ccc4f2ef212f486d03ba370dc39524a8b60dfb6fdef19f *./example/spec
 6ddb3efeacc4f639394eed84f0c999eaa35951ec5afa33d387d290b0101049b6 *./standards/DRILL-AND-PRACTICE-STANDARD.md
 bb6db3113142f4fea3762cd34b8c72a5e77b26bff27f12ecb7dd4cc6904b35b7 *./standards/FIGURE-STANDARD.md
 bd4a9d7fd4578bcd1ca2c9c199cbfdd56303cd56384b50c83c40aa95ebbef59e *./standards/FLASHCARD-STANDARD.md
-fe5580a0f26cb7409604475cc87742d4c8acf2259de8ef009b71e588cb78ee96 *./standards/PORTABLE-LEARNING-CONTENT-STANDARD.md
+e7022607bec534200867ee65d3e9a4e5e1a1f564ab848eb50e91c86183893cca *./standards/PORTABLE-LEARNING-CONTENT-STANDARD.md
 d50359882a1dc673f3bcb02f2ade488d9ffc143502fea264f0965cf4f5c4fc00 *./standards/TOPIC-PACKAGE-SPEC.md
 c0f4a6876cc77af91d3150ee215bc9ea7ecc2248d383bef11a8fd691d8339b88 *./templates/backlog.template.csv
 8f7dfe9e404bbbb2ddfa646d0983a536b9a5eac544bb2f4d45c3e0283729bdbe *./templates/source-capture.template.md
@@ -45,13 +45,14 @@ f02f367d53699d6f4b4c997baf55c34c6ecc113727bb71564ed18eb902474d64 *./tools/fetch_
 03c554364a694bce3dfa8b4f6a2acaf423df0aa5eec829e4036247c071154da7 *./tools/gen.py
 c06713d12366557a10109112cb3b0ff426a7f54ccda5d546c14bbb1f730e490c *./tools/kitconfig.py
 8b7a75a0846ff8dca7714390861793f33389cf109a5454a572312c2786ce9940 *./tools/make_pack.py
-27c460c9327eaf18bb5c0087948722068e27389438e429c38b78b77afeae62aa *./tools/make_review_bundle.py
+c0133283e4d46c715257d2185f1a03cde3372b0c05b5faa697e17c62b2a3fd2e *./tools/make_review_bundle.py
 bbae85f7be99ec0ab205a4771bc320a24b870b3bc3f5a4ddec9573419557e239 *./tools/mastery.py
 6b412c3f6e41e5f320f4132b867e672768b3dd4664dca8125d750fd4e3bb2482 *./tools/new_topic.py
-7aed9eb9d87f679e585b4577ea4d9dfdabcded07e944fb1d466d596f3475d950 *./tools/plant_defects.py
+6259db2cc4df5d9f61534dde57c1d2c5580418635f1fd5a9305c7aaf9ef40fb7 *./tools/plant_defects.py
 1a1618f1aae8d88836313a6fcbd380f068040aaa26d4fe33100b84b9e85ebdf9 *./tools/repair.py
 d8f6954c4a59a63ae9a704f650748f9ab4de8dda990254f7384ce95bf4a94803 *./tools/retrieve.py
 b0a650cb4f6598ee25c5c6edf35f488eab9ebf5229e4374769e6727a557d7341 *./tools/review_check.py
+0332a445fbcdbc2770cdb8457f1f9ee6c5148977a5be2d48a787f34504c5eed5 *./tools/spec_check.py
 f7b01009593fc163e3c2b89ab4cf0844bd146406518b64b56c9cf64e6eff7ec4 *./tools/summary.py
 3967fdf79ddb37618512d698cc35b355bb6a80b998b9eaa5a2d8953b284f8528 *./tools/topup.py
 0a86e729474c8ca9f89f8c66657f7749ce7326480b9641e90a1c856d3e4b9d65 *./tools/trial.sh

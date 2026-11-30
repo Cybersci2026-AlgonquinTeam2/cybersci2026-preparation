@@ -61,7 +61,7 @@ From: claude-cyber (control plane). The owner decided on 2026-11-30 that Codex d
 ## What to look for (the category letter goes in each finding)
 - **A. Correctness.** Facts, commands, outputs, numbers and claims. Run the commands quoted in a package on its own `data/` files and compare with what the text says. Check that every claim and every worked answer is true.
 - **B. Standards compliance** that a program cannot judge: a flashcard that does not stand alone or tests two facts; a drill example that does not teach; a practice lab that is reading, not doing; answers that give themselves away; rule tags that do not match what they sit on.
-- **C. Teaching quality** for a visual, layman-first learner: undefined jargon, telegraphic fragments, a step that assumes knowledge not yet given, repeated sentence patterns, an example that confuses, instructions that cannot be followed with the shipped files.
+- **C. Teaching quality** for a visual, layman-first learner: undefined jargon, telegraphic fragments, a step that assumes knowledge not yet given, repeated sentence patterns, an example that confuses, instructions that cannot be followed with the shipped files. A figure whose diagram type does not fit its idea, or that only restates the sentence above it.
 - **D. Consistency and honesty.** Parts that contradict each other, counts the text states that are wrong, claims of "reviewed", "accepted" or "tested" that nothing supports.
 - **E. Scope and safety.** Security tools or attack technique where the topic is reading and reshaping text.
 

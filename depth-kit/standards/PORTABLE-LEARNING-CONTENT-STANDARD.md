@@ -1,6 +1,6 @@
 # Portable standard: generating comprehensive learning content with local models first (a delegated agent is an optional lane)
 
-Status: proposed, 2026-11-30. Version 2.4 (figures are Mermaid diagrams, not text boxes; adds the delegated-agent lane and operating model, the learner package and edition, the flashcard, drill, practice and quiz rules, and the review lane; see the change log in section 16). Version 2.0 (v1.0 assumed a frontier model for reference pages; v2.0 removes that dependency). A project-independent standard for any repository that generates study material (certification prep, CTF training, technical courses) using only models that run on hardware you control, plus deterministic tools and a human owner. It is distilled from two efforts: the credential content factory (grounding, lanes, status ladder, adaptive-mastery rules) and the cybersci-prep depth pilot (the multi-part topic package, the executable gate, the local-model trial). Where a project has a narrower standard, the narrower one wins for its own detail; this document supplies the contract and the mechanisms.
+Status: proposed, 2026-11-30. Version 2.5 (review fallback and training eligibility; figures are Mermaid diagrams, not text boxes; adds the delegated-agent lane and operating model, the learner package and edition, the flashcard, drill, practice and quiz rules, and the review lane; see the change log in section 16). Version 2.0 (v1.0 assumed a frontier model for reference pages; v2.0 removes that dependency). A project-independent standard for any repository that generates study material (certification prep, CTF training, technical courses) using only models that run on hardware you control, plus deterministic tools and a human owner. It is distilled from two efforts: the credential content factory (grounding, lanes, status ladder, adaptive-mastery rules) and the cybersci-prep depth pilot (the multi-part topic package, the executable gate, the local-model trial). Where a project has a narrower standard, the narrower one wins for its own detail; this document supplies the contract and the mechanisms.
 
 **Frontier models are optional, never required.** A project may use one for any lane in section 3; if it does, it records provenance exactly as for a local model and the project's gates apply unchanged. Nothing in this standard depends on one.
 
@@ -135,6 +135,8 @@ A review is a task for the agent, run blind, with this shape (`tools/make_review
 - The reviewer writes findings, each quoting an exact line, with a category (correctness, standards, teaching quality, consistency, scope), the rule, a severity, the problem and a fix. A program discards every finding whose quote is not in the named file.
 - The reviewer is trusted only if it finds at least half of the planted defects (recall); below that its findings are not used and the review is rerun or done another way.
 - Valid findings become a separate revision task for the agent; the control plane then verifies the result by the gate and a diff. A reviewer never edits, and a drafter never reviews its own page in the same run.
+- Fixed in advance, the same for every reviewer: a run below the recall bar is not concluded on. Rerun with a narrower scope (one package per run, or one part per run) and a fresh control. A reviewer that is still below the bar after the narrower rerun is advisory only: the owner may read its findings, but the control plane never turns them into a revision task. A review that meets the bar has its valid findings turned into a revision task; findings that fail quote validation are always discarded.
+- Review scope includes diagram fit: a figure whose Mermaid type does not suit its idea, or that only restates the sentence above it, is a teaching-quality finding. The gate does not judge fit or variety.
 - The honest limit: when the reviewer and the drafter are the same model family, the review is not independent. The blind run, the planted-defect control and the owner's read before `accepted` are the mitigations; say so in the record.
 
 ## 10. Status ladder and record-keeping
@@ -147,6 +149,14 @@ A review is a task for the agent, run blind, with this shape (`tools/make_review
 | `accepted` | an owner decision | the owner read the page (or an agreed sample of the category) and signed the decision |
 
 Promotion needs the record; deleting the record revokes the status. A hosted-model review, if a project chooses to use one, is recorded as `cross-reviewed` with its provenance and gets no extra standing.
+
+### 10.1 Training eligibility (owner decision 2026-11-30: the recommended defaults)
+A page may be used as a training example only if it is `accepted`, with one relaxation after the pilot.
+- **Round 0 (pilot):** every page is read and accepted by the owner. Count about 10 topics.
+- **Later rounds:** a page is eligible when (a) it passes the gate, (b) a review run that met the planted-defect bar found nothing left unresolved, and (c) the owner has read the first page of its topic family and a random one in four of the rest.
+- A page written by the trained model does not train the next round until it meets (a) to (c).
+- Hold out two topics from training and judge every round on their failed-check counts.
+- Before a dataset is built from a hosted agent's output, the owner checks the provider's terms.
 
 ## 11. Local-model pipeline
 
@@ -220,6 +230,7 @@ Added in version 2.2: `tools/finalize.py`, `tools/build_edition.py`, `tools/card
 Version this document with the content. A change to a gate, a threshold or a status rule updates the standard in the same commit and says why. A conflict between this document and a narrower project standard is a defect to fix in one of them, not a rule to work around.
 
 ### Change log
+- **2.5 (2026-11-30).** Review fallback rule and diagram-fit scope (section 9.1); training eligibility (section 10.1). Owner chose the recommended defaults.
 - **2.4 (2026-11-30).** Figures are Mermaid diagrams, not text-box drawings (`FIGURE-STANDARD.md`, gate check 13). Owner decision. The learner edition renders them and keeps the source visible if the library cannot load.
 - **2.3 (2026-11-30).** Operating model: the delegated agent does content, revision and review; the orchestrator is the control plane only (section 3). Review lane with a blind bundle, quote validation and planted-defect recall (section 9.1). Quiz shape pinned and gated (drill and practice standard, section 4).
 - **2.2 (2026-11-30).** Delegated-agent lane and the deterministic Fixer role (section 3). Learner package: `data/` and `0-start-here.md` (sections 4, 8.9, 11.1). Flashcard standard v1.0 and gate checks 10. Drill and practice standard v1.0 and gate checks 11 and 12. Learner edition and card demos (11.1). New checks ship with controls (section 8). Lessons 10 to 14 (Appendix B). Why: the first pages written by a hosted agent passed the version 2.1 gate and were then read by the owner, who found the gaps named in section 8.
