@@ -1,6 +1,6 @@
-# Portable standard: generating comprehensive learning content entirely with local models
+# Portable standard: generating comprehensive learning content with local models first (a delegated agent is an optional lane)
 
-Status: proposed, 2026-11-26. Version 2.0 (v1.0 assumed a frontier model for reference pages; v2.0 removes that dependency). A project-independent standard for any repository that generates study material (certification prep, CTF training, technical courses) using only models that run on hardware you control, plus deterministic tools and a human owner. It is distilled from two efforts: the credential content factory (grounding, lanes, status ladder, adaptive-mastery rules) and the cybersci-prep depth pilot (the multi-part topic package, the executable gate, the local-model trial). Where a project has a narrower standard, the narrower one wins for its own detail; this document supplies the contract and the mechanisms.
+Status: proposed, 2026-11-30. Version 2.2 (adds the delegated-agent lane, the learner package and edition, and the flashcard, drill and practice rules; see the change log in section 16). Version 2.0 (v1.0 assumed a frontier model for reference pages; v2.0 removes that dependency). A project-independent standard for any repository that generates study material (certification prep, CTF training, technical courses) using only models that run on hardware you control, plus deterministic tools and a human owner. It is distilled from two efforts: the credential content factory (grounding, lanes, status ladder, adaptive-mastery rules) and the cybersci-prep depth pilot (the multi-part topic package, the executable gate, the local-model trial). Where a project has a narrower standard, the narrower one wins for its own detail; this document supplies the contract and the mechanisms.
 
 **Frontier models are optional, never required.** A project may use one for any lane in section 3; if it does, it records provenance exactly as for a local model and the project's gates apply unchanged. Nothing in this standard depends on one.
 
@@ -23,7 +23,7 @@ It does not make content correct or well taught. It makes content inspectable, a
 7. **Safe by default.** Dual-use content is framed for labs the learner owns or for authorised events (section 13).
 8. **No hidden dependency.** The workflow must run with the network off once the models and source packs are on disk.
 
-## 3. Roles and lanes (local models only)
+## 3. Roles and lanes
 
 Roles are jobs, not model names. One model can hold several roles if the independence rules in section 9 hold.
 
@@ -34,6 +34,10 @@ Roles are jobs, not model names. One model can hold several roles if the indepen
 | Critic | reads a candidate against the rules and the source pack and returns findings that quote the text | a different model family from the drafter, or a different size | change the page, mark it reviewed |
 | Verifier (deterministic) | runs the gate, fills lab outputs, checks quotes, measures coverage and copying | no model | free-text teaching |
 | Owner | writes or edits the first seeds, reads promoted pages, makes accept decisions | you, or a person you name | none |
+| Delegated agent (optional lane) | does a whole drafting or revision task through a restricted runner: fixed prompt, one task at a time, a daily budget, a timeout and a kill switch the agent cannot edit | a hosted coding agent or a local one | change the gate, a threshold or the config; write status; approve anything |
+| Fixer (deterministic) | does the repairs code can do exactly: drop lab commands that do not run, drop unknown rule tags, turn an ungrounded quote into `VERIFY`, build the mastery rows from a template, add missing data files and the start-here page | no model (a model may write one short sentence inside a template) | write new subject facts |
+
+**Delegated-agent lane.** A project may run a coding agent as the drafter instead of a local model. The gate does not care who drafted: the same checks run, provenance is recorded the same way (agent and model as far as known, commands run, every gate run with its time and result), and the page stays `proposed` until the owner accepts it. Pilot evidence, one topic each and not a general claim: a hosted agent produced two pages that passed the gate in about 25 and 10 minutes; a local 32-billion-parameter model needed more than nine hours plus repair and top-up passes to reach one failed check on the first topic. Speed is not quality: the first agent page passed the gate and still read like terse notes (section 8, Appendix B). Check the agent provider's terms before using its output as training data.
 
 Record provenance for every model call that shaped a page: model name and version, quantisation, sampling settings, random seed, the prompt hash, the source-pack hash and the date.
 
@@ -49,6 +53,11 @@ A topic is a folder, not a page. The core is five parts; extension parts add dep
 | `4-transfer` | zoom out, transfer and design, teach back | systems view, four transfer levels, critique, reconstruction, design kata, capstone, teach-back, mastery ladder |
 | `5-reference` | close | cheat sheets, glossary, claims register, gap list, rule-coverage matrix, completion report |
 | `6` to `9` | extensions: tool/language primers, case studies and extra labs, a practice bank, extended reference | as needed, counted by the same gate |
+| `0-start-here.md`, `data/` | the learner package, written by the finalize step, never by the drafter | what is in the folder; the sample files the labs and drills use, with size and checksum; how to run a lab; how to study |
+
+A topic is finished only when a learner can do it alone: the data the labs run on ships in `data/`, byte-identical on every platform (write fixtures with fixed line endings), and `0-start-here.md` names every file. A page that says "use the supplied file" and does not supply it is a defect.
+
+Inside the parts: every micro-drill is `*Example.*` (a solved case whose quoted commands run on the shipped data), `**Your turn.**` (a concrete task) and `**Check.**` (answer and reason); the practice bank ends with a hands-on section (six practice labs: task, success shape, four hints, solution run by the gate); every flashcard is one line `- [type][level] Front: ... Back: ...` and follows the flashcard standard. The details are in `FLASHCARD-STANDARD.md` and `DRILL-AND-PRACTICE-STANDARD.md` next to this file.
 
 Headings in the core parts are `## N. Title`, N the move number, so move order is checkable across the folder. Part 1 carries front matter: `id`, `title`, `category`, `level`, `status`, `lab_run`, `lane`.
 
@@ -93,6 +102,14 @@ A deterministic program, versioned with the content, run on every candidate:
 6. **Execution:** every lab command runs and matches.
 7. **Originality:** at most 15 percent of 8-word runs repeat the format example (the seed), so a model shown an example cannot pass by repeating it.
 8. **Topic-fit:** the page's terms come from its own spec (a keyword list per topic); a candidate whose cheat sheet or claims describe a different topic fails.
+9. **Learner package (with a spec):** every data file the spec names is in `data/`, byte-identical to the fixture the labs ran on, and named in `0-start-here.md`.
+10. **Flashcards:** the line shape `Front: ... Back: ...`; front at most 40 words and back at most 45; exactly one blank in a cloze; no two fronts share a run of 8 words.
+11. **Drills (with a spec):** every micro-drill has `*Example.*`, `**Your turn.**` and `**Check.**`, and every command quoted in an example runs on the shipped data and prints something.
+12. **Practice labs (with a spec):** at least six hands-on practice labs in the practice bank, each with task, success shape, a four-tier hint ladder and a solution block, and no solution command repeats a part 2 command.
+
+**A new check ships with controls.** Before a check is trusted it is shown to pass a page that satisfies it and to fail copies that break exactly that rule, and its threshold is calibrated on real pages: a word-overlap threshold for flashcards was rejected because it flagged pairs in the hand-built seed, while "no shared 8-word run" separated the seed (0 pairs) from the generated pages (62 and 8). Checks 9, 11 and 12 apply when the gate is given a spec; the reference seed predates them and is checked without one.
+
+**What the gate does not see.** It counts and runs; it does not judge whether a sentence teaches. The first page a hosted agent produced passed every check and still had telegraphic prose, rule tags piled at the start of paragraphs, five flashcards built from one scenario, drills with no example, a reading-only practice bank and a named data file it did not ship. Each of those became a rule above, found by the owner reading the page, which is why section 10 keeps the owner's read before `accepted`.
 
 A gate result is `GATE PASSED` or the failed checks, never "reviewed". Raise thresholds in the spec and the gate together and record the gate version in every result.
 
@@ -143,6 +160,13 @@ A seed written by any model, local or hosted, enters the project the same way: i
 
 **Compare models fairly:** identical prompts and gate first; change the prompt only after.
 
+### 11.1 Finalize and the learner edition
+
+After the parts pass the gate, two derived steps make a page usable by a person; neither changes a part.
+- **Finalize** (`tools/finalize.py TOPIC --spec SPEC --data DIR`): copies the spec's data files into `data/` and writes `0-start-here.md`. Run it before the gate.
+- **Learner edition** (`tools/build_edition.py TOPIC --out DIR`): one page with a part menu; drill checks, quiz explanations and practice-lab solutions hidden until opened; every list of cards shown in place as flip cards (Got it / Again, filters), plus one deck of all cards; an Anki deck (`.apkg`) and a CSV; the data folder. It is rebuilt from the source, never edited by hand, and the source stays one card per line so the gate and the exports read the same text.
+- `tools/card_demos.py` writes the same cards in other formats (HTML details, Obsidian plugins, Logseq, RemNote, Notion, an MDX component, a standalone deck) so the owner can choose; say which were opened in the app and which only follow its documented syntax.
+
 ## 12. Measures
 
 Track per project and topic: topics with a complete package, words, rule-tag and figure coverage, lab commands run, claim support rate (supported over total, with Critic relevance answers), thin-source gaps, first-pass gate failures by check, candidate pass rate by model and by move, Critic findings by severity and by whether the owner upheld them, owner hours per accepted topic, learner evidence (mastery level per topic). A count of pages is never presented as coverage of the subject.
@@ -171,13 +195,21 @@ Replace, do not rewrite:
 
 Adoption steps: (1) write your catalog and spec; (2) build the skeleton, sample data and source pack for one topic; (3) fill it with the Drafter, execute the labs, read and edit it yourself; (4) build or copy the gate and make that topic pass; (5) run a 10-candidate trial and read two results; (6) harden the gate against what you saw; (7) repeat for 3 to 5 seeds; (8) scale by category with the trial numbers in hand; (9) cross-review one finished category and read a sample before more is accepted.
 
+Two more things to replace per project: the flashcard standard (card types, size limits, distinctness rule) and the drill and practice standard (what a drill example is, what a practice lab is for your tools). Both are separate files so a project can swap them without touching this one.
+
 ## 15. Reference implementation
 
 In the cybersci-prep repository, `depth/`: `SPEC-v2.md` (the topic package and minimums), `tools/gate.py` and `tools/gate_v2.py` (the gates, with sandboxed lab execution and fill), `tools/gen.py` (one-move-at-a-time generation through a local model server), `tools/make_pack.py` (source pack from tool help), `tools/trial.sh` and `tools/summary.py` (trial and pass-rate report), `data/make_sample.py` (deterministic sample data), `seed2/K-GEN01/` (a nine-file reference topic: 16,647 words, 53 learning-rule tags, 32 visual, 18 practice, 22 figures, 73 lab commands run). The reference topic was written with a hosted model; under this standard it is a format example, not a dependency. **Not yet built here:** the move-level best-of-N generator, the topic-fit check, the Critic harness with planted-defect control, and the retrieval step; each is specified above and each is required before a project claims `cross-reviewed` content.
 
+Added in version 2.2: `tools/finalize.py`, `tools/build_edition.py`, `tools/card_demos.py`, `tools/topup.py` (count top-up: only checked pieces are written), `tools/repair.py` (regenerate only failing units), `tools/fixers.py` and `tools/mastery.py` (the deterministic repairs), `standards/FLASHCARD-STANDARD.md`, `standards/DRILL-AND-PRACTICE-STANDARD.md`.
+
 ## 16. Change control
 
 Version this document with the content. A change to a gate, a threshold or a status rule updates the standard in the same commit and says why. A conflict between this document and a narrower project standard is a defect to fix in one of them, not a rule to work around.
+
+### Change log
+- **2.2 (2026-11-30).** Delegated-agent lane and the deterministic Fixer role (section 3). Learner package: `data/` and `0-start-here.md` (sections 4, 8.9, 11.1). Flashcard standard v1.0 and gate checks 10. Drill and practice standard v1.0 and gate checks 11 and 12. Learner edition and card demos (11.1). New checks ship with controls (section 8). Lessons 10 to 14 (Appendix B). Why: the first pages written by a hosted agent passed the version 2.1 gate and were then read by the owner, who found the gaps named in section 8.
+- **2.0 (2026-11-26).** Removed the dependency on a frontier model; local-only workflow.
 
 ## Appendix A: formats the gate relies on
 
@@ -193,6 +225,8 @@ Rule tag / figure kind: {A13} {V9} {P7}   {fig:flow}
 Critic finding:         page quote | rule or source it conflicts with | severity | resolved / declined + reason
 ```
 
+**Added in 2.2.** Flashcard: `- [concept|cloze|scenario|contrast|trace][easy|medium|trap] Front: ... Back: ...`, one per line, nothing after the back. Micro-drill: `N. **Drill** *Example.* ... **Your turn.** ... **Check.** ...` on one line. Practice lab: `### Practice lab P1. Title` then `**Data.**`, `**Task.**`, `**Success looks like.**`, `**Stuck?**` with `- Hint 1:` to `- Hint 4:`, and `**Solution.**` with a `lab` block of `$ command` lines (the gate writes the output).
+
 ## Appendix B: lessons from the pilot (so they are not relearned)
 
 1. A first gate that checked only structure passed 6 of 10 weak pages; every one failed once originality and claims-shape checks existed.
@@ -204,3 +238,8 @@ Critic finding:         page quote | rule or source it conflicts with | severity
 7. A server on a private route can disappear (reboot, VPN); keep a second route and make background jobs restartable and logged.
 8. A hosted platform's safeguard can stop a draft mid-write; keep partial work out of commits. Local-only workflows remove that dependency but not the policy duty in section 13.
 9. Reading the output is part of the method: the pass rate alone hid copying, mismatched claims and a likely logic error.
+10. A page can pass every check and still be thin: the checks measured counts, so the writer met the minimums and stopped (a word count passed by 103 words; hint ladders exactly at the floor). Read the page; turn what the read finds into a checked rule with controls.
+11. Calibrate a new check on real pages before fixing its threshold. Test it on the hand-built reference and on generated pages; keep the rule that separates them.
+12. Examples written into a standard must be checked against the data like any other claim: an example that said a pattern had false matches was wrong on the shipped file and had to be replaced.
+13. Fixtures generated on Windows carried CR LF line endings, so the file shipped to learners differed from the Linux file the labs ran on; the new package check caught it. Generators write identical bytes on every platform.
+14. A fix is not deployed until the running copy contains it. Verify by content (grep the installed file) and by timestamp, not by being told it was done; a fix committed to a repository does not reach a runner that installs from another folder.

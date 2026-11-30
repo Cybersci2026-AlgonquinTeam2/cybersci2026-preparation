@@ -4,7 +4,7 @@ cbbb7dcf337792da73416fbdc93fba6399009fcde02f8439fca5490fa3701b5e *./config/crede
 6b1bd165d08e7e6913d5898f5f67297ceab701e4dc10269fa7105a4e6f006d6d *./config/project.json
 4e1360e01f9de7b8c30f7a822bac64bbc4dc695116ee333242865860cf2dcccf *./config/rule-catalog.json
 bebd1b2985d3bc261939f74a7a3a9b796d4c2ae83f685d05317f00cd38330a86 *./example/data/make_sample.py
-f62542bab21d267b32b6434f809bb3e6440c61b77c3a90748f0aa59b7fd0475b *./example/seed/K-GEN01/1-learn.md
+21b2cdc2656b4df2688bad7e35461f1015576a11b107757c7733d38df0cc409e *./example/seed/K-GEN01/1-learn.md
 ddcbe17e75c76e2d84a4b3fd3b7cee24678dbdcfd85c6ad6d9414a00d1a0a49b *./example/seed/K-GEN01/2-do.md
 16f17f4a91d8a6c691375535f0128d591b9a27146a05dfda6581183d2c6eb91e *./example/seed/K-GEN01/3-retrieve.md
 e3e3e77902f40d19780f593f6b3a9f9a47dc93f42d2e6f05a59092c80489b84c *./example/seed/K-GEN01/4-transfer.md
@@ -25,7 +25,7 @@ f270619f0481380722ccc4f2ef212f486d03ba370dc39524a8b60dfb6fdef19f *./example/spec
 456282cacf0d5550194316f2ff4193308da7ebd03879ce6f4ac2c743d6f17267 *./example/spec/make_specs.py
 dc04cff973ddf694993d5ae335c7b81cd07caa078d01ee87559db1f40088029f *./standards/DRILL-AND-PRACTICE-STANDARD.md
 bd4a9d7fd4578bcd1ca2c9c199cbfdd56303cd56384b50c83c40aa95ebbef59e *./standards/FLASHCARD-STANDARD.md
-70bc4f063310fb2f5a7b43bd2d1d7b7282ee3de6319ddf19d428141aa9573a61 *./standards/PORTABLE-LEARNING-CONTENT-STANDARD.md
+7c44e9af88f62aac6a7afbe1f88a5ee791a9d7197caa0703ed4db4ff13e25e9d *./standards/PORTABLE-LEARNING-CONTENT-STANDARD.md
 73223bcdcc71f897c5b9cfa5600ab1b7a4c72178c3d985b5bed7f71fcfba9876 *./standards/TOPIC-PACKAGE-SPEC.md
 c0f4a6876cc77af91d3150ee215bc9ea7ecc2248d383bef11a8fd691d8339b88 *./templates/backlog.template.csv
 8f7dfe9e404bbbb2ddfa646d0983a536b9a5eac544bb2f4d45c3e0283729bdbe *./templates/source-capture.template.md

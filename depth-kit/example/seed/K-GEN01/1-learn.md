@@ -275,7 +275,7 @@ $ tail -n +2 sales.csv | wc -l
 | 1 | `cut -d, -f2` | `west north west south west` |
 | 2 | `sort` | `north south west west west` |
 | 3 | `uniq -c` | `1 north`, `1 south`, `3 west` |
-| 4 | `sort -rn` | `3 west`, `1 north`, `1 south` |
+| 4 | `sort -rn` | `3 west`, `1 south`, `1 north` |
 
 ```
  fade the figure {V21} {fig:flow}   (full ► partly blank ► you draw it)
