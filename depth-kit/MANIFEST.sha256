@@ -24,7 +24,7 @@ f270619f0481380722ccc4f2ef212f486d03ba370dc39524a8b60dfb6fdef19f *./example/spec
 45309f493e332b6c4fb30c7392ce42bb08e984d597ef66b90d5c2c61e78a4003 *./example/spec/K-TXT01.json
 456282cacf0d5550194316f2ff4193308da7ebd03879ce6f4ac2c743d6f17267 *./example/spec/make_specs.py
 6ddb3efeacc4f639394eed84f0c999eaa35951ec5afa33d387d290b0101049b6 *./standards/DRILL-AND-PRACTICE-STANDARD.md
-0996211616316573808612b939870f17db59549101792573ef404b175ebec713 *./standards/FIGURE-STANDARD.md
+bb6db3113142f4fea3762cd34b8c72a5e77b26bff27f12ecb7dd4cc6904b35b7 *./standards/FIGURE-STANDARD.md
 bd4a9d7fd4578bcd1ca2c9c199cbfdd56303cd56384b50c83c40aa95ebbef59e *./standards/FLASHCARD-STANDARD.md
 41ef1d8bc0159e1b4a2a42a38b5a7ee8a5283d8646c6a614049700f73effeae6 *./standards/PORTABLE-LEARNING-CONTENT-STANDARD.md
 d50359882a1dc673f3bcb02f2ade488d9ffc143502fea264f0965cf4f5c4fc00 *./standards/TOPIC-PACKAGE-SPEC.md
@@ -32,11 +32,12 @@ c0f4a6876cc77af91d3150ee215bc9ea7ecc2248d383bef11a8fd691d8339b88 *./templates/ba
 8f7dfe9e404bbbb2ddfa646d0983a536b9a5eac544bb2f4d45c3e0283729bdbe *./templates/source-capture.template.md
 d99014562c2ed0766e2ca2dd54d3d32f7b2f235a7df18a6ab186dbf6de370499 *./templates/topic-spec.template.json
 0c43093669f7f68c97e73c363af9ec310d0490d904dd4bd9e3c2f3a88d5100e2 *./tests/selftest.sh
-3b198b12a9a8ed82a9fa11db9b9494f798344c4e79b2285b0e8e4d3043d59f96 *./tools/build_edition.py
+abc01101ab6d64f485ebb2f20d1fe46e3c064a9a5d86daeec0bfb1d3235c1452 *./tools/build_edition.py
 0c20bd7260d6f640ac5ef3d27930d8e37c27d9944e31bf50775c808910076711 *./tools/card_demos.py
 22cf5b95ee0bfe669074e1f56382edea6252f4a9856eb7c438004f4d56f650d2 *./tools/critic.py
 275f380599526e5c6ecc02fc046ce64b0f41b39c7e0d7fd127ab37114dc7c5d2 *./tools/critic_control.py
-d6bb80b7609fcaf93c4bc7bc2b06dacac0b04a269e6e37c2f5dda1b7f7168b26 *./tools/diff_allowed.py
+670cad0134c232eae38cb0c5d6961ccacf4313828917f6c84da1ce91139d28ac *./tools/diff_allowed.py
+f02f367d53699d6f4b4c997baf55c34c6ecc113727bb71564ed18eb902474d64 *./tools/fetch_mermaid.py
 894798c12001a019cbd43b12b548777a6ab29c2a4e1914a2d05585814d38dbcb *./tools/finalize.py
 95f047434d0d87a599d0070d403221c86218af8d3807a6ac3552e9a8611f4dd2 *./tools/fixers.py
 2b7f329dce86eda00cd2af7dceb9fb7ba26e94a8f2d9eaa8e1de1ecaab9fbd70 *./tools/gate.py

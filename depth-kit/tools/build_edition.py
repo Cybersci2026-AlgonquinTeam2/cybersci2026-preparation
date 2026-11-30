@@ -145,24 +145,29 @@ details{background:var(--card);border:1px solid var(--line);border-radius:6px;pa
 pre.mermaid{background:var(--card);text-align:center;white-space:pre;overflow-x:auto}pre.mermaid svg{max-width:100%;height:auto}"""
 
 
-MERMAID = """<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+MERMAID = """<script src="vendor/mermaid.min.js"></script>
 <script>
 (function(){
+  var CDN="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js";
   var blocks=[].slice.call(document.querySelectorAll("pre > code.language-mermaid"));
   blocks.forEach(function(c){var d=document.createElement("pre");d.className="mermaid";d.textContent=c.textContent;c.parentNode.replaceWith(d)});
-  if(window.mermaid&&blocks.length){
+  function draw(){
     var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
-    try{mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:dark?"dark":"default"});mermaid.run({querySelector:"pre.mermaid"})}catch(e){}
-  } else if(blocks.length){
-    document.querySelectorAll("pre.mermaid").forEach(function(p){var n=document.createElement("div");n.className="file";n.textContent="diagram source (the diagram viewer could not load; the text below is the diagram)";p.parentNode.insertBefore(n,p)});
+    try{mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:dark?"dark":"default"});mermaid.run({querySelector:"pre.mermaid"})}catch(e){note()}
   }
+  function note(){
+    document.querySelectorAll("pre.mermaid:not([data-processed])").forEach(function(p){if(p.previousSibling&&p.previousSibling.className==="file")return;var n=document.createElement("div");n.className="file";n.textContent="diagram source (the diagram viewer could not load or could not draw this one; the text below is the diagram)";p.parentNode.insertBefore(n,p)});
+  }
+  if(!blocks.length)return;
+  if(window.mermaid){draw()}
+  else{var s=document.createElement("script");s.src=CDN;s.onload=draw;s.onerror=note;document.head.appendChild(s)}   /* the bundled copy is missing: try the public CDN, then show the source */
 })();
 </script>"""
 
 
-def page(title, body_html, banner, nav=""):
+def page(title, body_html, banner, nav="", diagrams=False):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>'
-            f"<style>{CSS}</style></head><body><header><strong>{html.escape(title)}</strong></header><main>{banner}{nav}{body_html}</main>{MERMAID}</body></html>")
+            f"<style>{CSS}</style></head><body><header><strong>{html.escape(title)}</strong></header><main>{banner}{nav}{body_html}</main>{MERMAID if diagrams else ''}</body></html>")
 
 
 def main():
@@ -203,7 +208,7 @@ def main():
         n_inplace += len(decks)
         nav.append(f'<a href="#p{i}">{html.escape(label)}</a>')
         secs.append(f'<section id="p{i}"><div class="file">{f}</div>{rendered}</section>')
-    (out / "index.html").write_text(page(title, "".join(secs), banner, f"<nav>{''.join(nav)}</nav>"), encoding="utf-8")
+    (out / "index.html").write_text(page(title, "".join(secs), banner, f"<nav>{''.join(nav)}</nav>", diagrams=True), encoding="utf-8")
     (out / "flipdeck.html").write_text(page(title + ": flashcards", f"<h2>Flashcards ({len(cards)})</h2>" + deck_html(cards, "deck-all", "All cards"), banner), encoding="utf-8")
     with open(out / "cards.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
@@ -216,6 +221,13 @@ def main():
     for c in cards:
         deck.add_note(genanki.Note(model=model, fields=[html.escape(c["front"]), html.escape(c["back"])], tags=[c["type"], c["level"]]))
     genanki.Package(deck).write_to_file(str(out / "cards.apkg"))
+    lib = Path(__file__).resolve().parent.parent / "vendor" / "mermaid" / "mermaid.min.js"
+    if lib.exists():                                        # bundled copy for offline reading (tools/fetch_mermaid.py); otherwise the page falls back to the public CDN
+        (out / "vendor").mkdir(exist_ok=True)
+        shutil.copy(lib, out / "vendor" / "mermaid.min.js")
+        for extra in ("LICENSE", "SOURCE.txt"):
+            if (lib.parent / extra).exists():
+                shutil.copy(lib.parent / extra, out / "vendor" / extra)
     if sh.exists():
         shutil.copy(sh, out / "START-HERE.md")
     if (topic / "data").is_dir():
