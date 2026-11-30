@@ -31,7 +31,8 @@
   "avoid": [
     "jq",
     "any security tool",
-    "any attack technique: this page is about reading logs and spotting patterns only"
+    "any attack technique: this page is about reading logs and spotting patterns only",
+    "network access"
   ],
   "pack_sources": [
     {
@@ -78,8 +79,12 @@
     "request"
   ],
   "must_not_contain": [
+    "events.json",
+    "messy.csv",
+    "procs.txt",
     "sales.csv",
-    "messy.csv"
+    "users_new.txt",
+    "users_old.txt"
   ],
   "data_script": "example/data/make_sample.py"
 }

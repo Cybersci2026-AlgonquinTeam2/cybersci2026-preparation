@@ -8,6 +8,7 @@ The reviewer writes SHARED_ROOT/review/TAG/findings.json; then run tools/review_
 """
 import argparse
 import json
+import os
 import random
 import shutil
 import subprocess
@@ -40,7 +41,12 @@ for f in (bundle / (plant_label + "-planted")).glob("[1-9]-*.md"):       # the p
 shutil.rmtree(bundle / (plant_label + "-planted"))
 keys = Path(a.keys)
 keys.mkdir(parents=True, exist_ok=True)
-(keys / f"{a.tag}.json").write_text(json.dumps({"planted_package": plant_label, "planted": planted, "seed": a.seed}, indent=1), encoding="utf-8")
+os.chmod(keys, 0o700)                                                   # the key must be unreadable by the reviewer's account
+kf = keys / f"{a.tag}.json"
+kf.write_text(json.dumps({"planted_package": plant_label, "planted": planted, "seed": a.seed}, indent=1), encoding="utf-8")
+os.chmod(kf, 0o600)
+if (keys.stat().st_mode & 0o077) or (kf.stat().st_mode & 0o077):
+    sys.exit(f"REFUSED: the key folder or file is readable by other accounts: {keys}")
 
 brief = f"""# Task for the Codex twin: blind review of two learning packages ({a.tag})
 
