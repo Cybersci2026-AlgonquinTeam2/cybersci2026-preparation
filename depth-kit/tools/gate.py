@@ -127,6 +127,8 @@ def main():
     qs, opts = n(r"^\*\*Q\d+\."), n(r"^\s*- \([A-D]\) .* — (.{20,})")
     add("quiz questions, every option explained", qs >= T["min_quiz"] and opts >= 4 * qs, f"{qs} questions, {opts} explained options")
     cards = re.findall(r"^- \[(\w+)\]\[(easy|medium|trap)\]", body, re.M)
+    badcards = [c for c in re.findall(r"^- \[\w+\]\[(?:easy|medium|trap)\].*$", body, re.M) if not re.match(r"^- \[\w+\]\[\w+\] Front: .+ Back: .+$", c)]
+    add("flashcards are written as 'Front: ... Back: ...' (decks are built from that shape)", not badcards, f"{len(badcards)} card lines do not match, e.g. {[c[:70] for c in badcards[:1]]}")
     per = {t: sum(1 for c in cards if c[0] == t) for t in cfg["card_types"]}
     add("flashcards by type", len(cards) >= T["min_cards"] and all(v >= T["min_cards_per_type"] for v in per.values()), f"{len(cards)} cards {per}")
     il1 = texts["3-retrieve.md"].split("### Interleaved set")[-1].split("### Spaced")[0]
@@ -177,6 +179,20 @@ def main():
             add("topic fit: the page contains the topic's keywords", len(hit) / len(kw) >= cfg["topic_fit"]["min_keyword_fraction"], f"{len(hit)}/{len(kw)}; missing {[k for k in kw if k not in hit][:5]}")
         mnc = [t for t in spec.get("must_not_contain", []) if re.search(re.escape(t), body, re.I)]
         add("topic fit: nothing from another topic", not mnc, f"found {mnc}")
+        # the package must be usable on its own: the data the labs run on ships with it and is named in 0-start-here.md (tools/finalize.py writes both)
+        need = list(spec.get("data", {}))
+        tdir = Path(a.topic)
+        sh = tdir / "0-start-here.md"
+        sh_text = sh.read_text(encoding="utf-8") if sh.exists() else ""
+        absent = [f for f in need if not (tdir / "data" / f).exists()]
+        unnamed = [f for f in need if f not in sh_text]
+        differs = []
+        if a.data:
+            for f in need:
+                p, q = tdir / "data" / f, Path(a.data) / f
+                if p.exists() and q.exists() and p.read_bytes() != q.read_bytes():
+                    differs.append(f)
+        add("package ships its data files and names them in 0-start-here.md", not (absent or unnamed or differs) and sh.exists(), f"start-here {'present' if sh.exists() else 'MISSING'}; data missing {absent}; not named {unnamed}; differs from the fixture {differs}. Fix: python3 tools/finalize.py TOPIC_DIR --spec SPEC --data DATA_DIR (copies the data files into the package and writes 0-start-here.md; do not write them by hand)")
     finish(a, checks, words, dict(A=len(got["A"]), V=len(got["V"]), P=len(got["P"]), figs=len(figs), kinds=len(kinds), labs=ncmd, cards=len(cards)))
 
 

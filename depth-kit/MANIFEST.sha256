@@ -1,9 +1,9 @@
 9fa6ca9ea420485f7a0cfa5ffb1cca997f7a3699093664fc5b2edd3a8f72ea38 *./INSTALL-credential-factory.md
-cecbc060331858ddfb3fee085b2811ac56d80f61c98746df46d695ec462b7476 *./README.md
+b122860b994715936bed3de38d53b21d6f5baa877a2df5eeedd03f54f9ee3956 *./README.md
 6f4eac3c29af8dacd1df3985b23bc7e39baeb020db79cf448816e59ad30d7cc9 *./config/credential-factory.project.json
 f0e1f9112623360b4aad7a30f96a9430059116e7f7f3ae6aa9d12088075dc17f *./config/project.json
 4e1360e01f9de7b8c30f7a822bac64bbc4dc695116ee333242865860cf2dcccf *./config/rule-catalog.json
-e152fdfd50e5ee32cf4105ad64e26ba3b68782b5a2555c22e116787de913bc1c *./example/data/make_sample.py
+bebd1b2985d3bc261939f74a7a3a9b796d4c2ae83f685d05317f00cd38330a86 *./example/data/make_sample.py
 f62542bab21d267b32b6434f809bb3e6440c61b77c3a90748f0aa59b7fd0475b *./example/seed/K-GEN01/1-learn.md
 ddcbe17e75c76e2d84a4b3fd3b7cee24678dbdcfd85c6ad6d9414a00d1a0a49b *./example/seed/K-GEN01/2-do.md
 16f17f4a91d8a6c691375535f0128d591b9a27146a05dfda6581183d2c6eb91e *./example/seed/K-GEN01/3-retrieve.md
@@ -29,10 +29,13 @@ c0f4a6876cc77af91d3150ee215bc9ea7ecc2248d383bef11a8fd691d8339b88 *./templates/ba
 8f7dfe9e404bbbb2ddfa646d0983a536b9a5eac544bb2f4d45c3e0283729bdbe *./templates/source-capture.template.md
 d99014562c2ed0766e2ca2dd54d3d32f7b2f235a7df18a6ab186dbf6de370499 *./templates/topic-spec.template.json
 0c43093669f7f68c97e73c363af9ec310d0490d904dd4bd9e3c2f3a88d5100e2 *./tests/selftest.sh
+8e1aee8ad6babd0d4b2f8caef0b36db80fbe7bbe7db21b390540c9a23cdcce98 *./tools/build_edition.py
+0c20bd7260d6f640ac5ef3d27930d8e37c27d9944e31bf50775c808910076711 *./tools/card_demos.py
 52f5f8af29f66ac50b3f5789cccd412bf005b2978febcba6abeb93c9bc04f7cc *./tools/critic.py
 275f380599526e5c6ecc02fc046ce64b0f41b39c7e0d7fd127ab37114dc7c5d2 *./tools/critic_control.py
+894798c12001a019cbd43b12b548777a6ab29c2a4e1914a2d05585814d38dbcb *./tools/finalize.py
 95f047434d0d87a599d0070d403221c86218af8d3807a6ac3552e9a8611f4dd2 *./tools/fixers.py
-19918a9c8690ca2ff7a54b00d2e334f1eecc0dc60a7976d46262e7e513ed8e98 *./tools/gate.py
+295273967eba7d0deaaa52c3748284dbb100f5e784d31819aa5ee42cce314eff *./tools/gate.py
 ba6116a0069f50dc430192d21db49e9fc6e5548f07e5326be0f3f196a6d52593 *./tools/gatelib.py
 d4829ce05d9401377cc691c69bf846aeabf69828dea4c02a7770b1531ff36b5e *./tools/gen.py
 c06713d12366557a10109112cb3b0ff426a7f54ccda5d546c14bbb1f730e490c *./tools/kitconfig.py

@@ -61,3 +61,11 @@ Every tool takes `--config PATH` (or the `DEPTHKIT_CONFIG` environment variable)
 ## Licence and provenance
 
 Written for the owner's own projects. The reference topic was drafted with a hosted model and edited; under the standard it is a format example, not a dependency. Do not store secrets, private evidence or copyrighted full text in `captures/`.
+
+## The learner package and edition (added 2026-11-30)
+A topic is not finished when the nine parts pass the gate: a learner must be able to do it alone.
+- `tools/finalize.py TOPIC --spec SPEC --data DIR` copies the data files named in the spec into `TOPIC/data/` and writes `0-start-here.md` (what is in the folder, the files with size and checksum, how to run a lab, how to study). It never changes the nine parts. Run it before the gate.
+- The gate (with `--spec`) now fails a package whose data files are missing, differ from the fixture the labs ran on, or are not named in `0-start-here.md`, and fails flashcard lines that are not written `- [type][level] Front: ... Back: ...`. Both were found on real pages: the first Codex page told learners to use "the supplied access.log" but shipped none, and the second wrote its cards in another shape.
+- `tools/build_edition.py TOPIC --out EDITION` builds the learner edition from a finalized package: one page with a part menu, drill checks and quiz explanations hidden until opened, an interactive flip deck, `cards.apkg` and `cards.csv` for Anki, and the data folder. `tools/card_demos.py` writes the same cards in other formats (HTML details, Obsidian plugins, Logseq, RemNote, Notion, an MDX component, a standalone deck); its README says which were opened and which only follow the app's documented syntax.
+- Checked: the flip deck was exercised in a browser; the `.apkg` was read back (96 notes); the gate check fails a package with no data, with a changed data file, and with no start-here file, and passes the finalized one. Not checked: the demo formats inside Obsidian, Logseq, RemNote and Notion; import of the `.apkg` into the Anki app.
+- The sample-data script now writes identical bytes on every platform (it wrote CR LF on Windows, which made a shipped data file differ from the Linux fixture; the new check caught that).
