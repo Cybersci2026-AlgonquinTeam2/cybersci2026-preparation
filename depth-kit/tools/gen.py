@@ -49,7 +49,7 @@ EXT = {
  9: ("9-extended-reference.md", "Extension D: extended reference", 1500, "'## Extended glossary' (20 terms); '## Cheat sheet 3'; a FAQ; claims C13 onward in the five-cell format; sources still to capture; export and reuse notes {P18}.", [(r"^\| C\d+ \|", 8)]),
 }
 RULES = """You write one unit of a study topic for a learner moving from novice to expert. Rules:
-- Draw first, narrate second: ASCII figures in plain ``` blocks, at most 9 nodes, every arrow labelled. Tag rules like {{A13}} and figures like {{fig:flow}} where the element implements them.
+- Draw first, narrate second: figures are ```mermaid blocks (flowchart, sequenceDiagram or stateDiagram-v2), at most 9 nodes, every edge labelled, no HTML or click handlers, then a *Figure:* caption and an In words: sentence. No box-drawing characters. Tag rules like {{A13}} and figures like {{fig:flow}} where the element implements them.
 - Plain wording. NEVER use: {banned}. Define each term before use.
 - Facts about the subject come ONLY from the SOURCE PASSAGES. When unsure write VERIFY. Never invent options, outputs, numbers, versions or quotes.
 - Never write command output: in ```lab blocks write only lines starting '$ ' with the command. The harness runs them on the sample data and adds the real output.

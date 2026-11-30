@@ -78,7 +78,7 @@ def main():
     for k in "AVP":
         have = len(got[k] & app[k])
         add(f"rule tags {k}: {T['min_tags'][k]}+ distinct applicable rules", have >= T["min_tags"][k], f"{have} of {len(app[k])} applicable")
-    figs = [b for lang, b in re.findall(r"^```(\w*)\n(.*?)^```$", body, re.S | re.M) if lang == "" and re.search(r"[─│┌┐└┘►▼▲◄]|──", b)]
+    figs = [b for lang, b in re.findall(r"^```(\w*)\n(.*?)^```$", body, re.S | re.M) if (lang == "" and re.search(r"[─│┌┐└┘►▼▲◄]|──", b)) or lang == "mermaid"]
     kinds = set(re.findall(r"\{fig:(\w+)\}", body))
     add(f"{T['min_figures']}+ figures", len(figs) >= T["min_figures"], f"{len(figs)}")
     add(f"{T['min_figure_kinds']}+ distinct figure kinds", len(kinds) >= T["min_figure_kinds"], f"{len(kinds)}: {sorted(kinds)}")
@@ -217,6 +217,14 @@ def main():
                 spans += [c for c in re.findall(r"`([^`]+)`", seg) if c.split() and c.split()[0] in cfg["labs"]["allow"] and len(c.split()) > 1]
             badex = L.run_inline(sorted(set(spans)), a.data, cfg)
             add("commands quoted in drill examples run on the shipped data and print something", not badex, f"{len(badex)} of {len(set(spans))} fail, e.g. {badex[:1]}")
+        # figure standard (standards/FIGURE-STANDARD.md): Mermaid diagrams, not text boxes
+        allblocks = re.findall(r"^```(\w*)\n(.*?)^```$", body, re.S | re.M)
+        boxes = [b for lang, b in allblocks if lang == "" and re.search(r"[─│┌┐└┘►▼▲◄]|──", b)]
+        add("figures are Mermaid diagrams, not text-box drawings", not boxes, f"{len(boxes)} text-box drawings remain, e.g. {[boxes[0].splitlines()[0][:50]] if boxes else []}")
+        mer = [b for lang, b in allblocks if lang == "mermaid"]
+        add(f"{T['min_figures']}+ Mermaid figures", len(mer) >= T["min_figures"], f"{len(mer)}")
+        mprobs = [(i + 1, L.mermaid_problem(b)) for i, b in enumerate(mer) if L.mermaid_problem(b)]
+        add("every Mermaid figure has a known type, at most 9 nodes, a label on every edge and no scripts", not mprobs, f"{len(mprobs)} of {len(mer)} fail, e.g. {mprobs[:1]}")
         qtext = texts.get("3-retrieve.md", "") + "\n" + texts.get("8-practice-bank.md", "")
         badq = []
         for qb in re.split(r"(?m)^(?=\*\*Q\d+\.)", qtext)[1:]:

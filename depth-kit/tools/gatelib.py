@@ -142,3 +142,58 @@ def copy_fraction(text, reference_text, n=8):
     _, w = shingles(text, n)
     runs = max(len(w) - n + 1, 1)
     return sum(1 for i in range(len(w) - n + 1) if " ".join(w[i:i + n]) in ref) / runs
+
+
+MERMAID_TYPES = ("flowchart", "graph", "sequenceDiagram", "stateDiagram-v2", "stateDiagram", "erDiagram", "classDiagram", "mindmap", "timeline", "journey", "pie", "quadrantChart")
+_ARROW = re.compile(r"(<-->|-->|---|==>|-\.->|--[xo])")
+
+
+def mermaid_problem(block):
+    """Structural check of one Mermaid block (standards FIGURE-STANDARD): returns None if it passes, else a short reason. It does not render the diagram."""
+    lines = [ln for ln in block.splitlines() if ln.strip() and not ln.strip().startswith("%%")]
+    if not lines:
+        return "empty"
+    kind = lines[0].strip().split()[0]
+    if not any(kind == t for t in MERMAID_TYPES):
+        return f"unknown diagram type {kind!r}"
+    if re.search(r"<script|<iframe|<img|javascript:|onclick|^\s*click\s|^\s*callback\s", block, re.I | re.M):
+        return "script, html or click handler"
+    if len(lines) > 40:
+        return "more than 40 lines"
+    if kind in ("flowchart", "graph"):
+        ids = set()
+        for ln in lines[1:]:
+            if _ARROW.search(ln):
+                if not (re.search(r"(-->|---|==>|-\.->)\s*\|[^|]+\|", ln) or re.search(r"--\s+[^-<>|][^|]*?\s+-->|-\.\s+[^|]+?\s+\.->|==\s+[^|]+?\s+==>", ln)):
+                    return f"edge without a label: {ln.strip()[:50]}"
+                for tok in _ARROW.split(re.sub(r"\|[^|]*\|", "", ln)):
+                    m = re.match(r"\s*([A-Za-z][A-Za-z0-9_]*)", tok)
+                    if m and not _ARROW.fullmatch(tok.strip()):
+                        ids.add(m.group(1))
+            else:
+                m = re.match(r"\s*([A-Za-z][A-Za-z0-9_]*)\s*[\[({>]", ln)
+                if m:
+                    ids.add(m.group(1))
+        if len(ids) > 9:
+            return f"{len(ids)} nodes (at most 9)"
+    elif kind == "sequenceDiagram":
+        parts = set(re.findall(r"(?m)^\s*(?:participant|actor)\s+([A-Za-z][A-Za-z0-9_]*)", block))
+        for ln in lines[1:]:
+            m = re.match(r"\s*([A-Za-z][A-Za-z0-9_]*)\s*(?:-->>|->>|-->|->|--x|-x)\s*([A-Za-z][A-Za-z0-9_]*)\s*(:.*)?$", ln)
+            if m:
+                parts |= {m.group(1), m.group(2)}
+                if not m.group(3) or len(m.group(3).strip(": ")) < 2:
+                    return f"message without text: {ln.strip()[:50]}"
+        if len(parts) > 6:
+            return f"{len(parts)} participants (at most 6)"
+    elif kind in ("stateDiagram-v2", "stateDiagram"):
+        ids = set()
+        for ln in lines[1:]:
+            m = re.match(r"\s*(\[\*\]|[A-Za-z][A-Za-z0-9_]*)\s*-->\s*(\[\*\]|[A-Za-z][A-Za-z0-9_]*)\s*(:.*)?$", ln)
+            if m:
+                ids |= {x for x in m.groups()[:2] if x != "[*]"}
+                if "[*]" not in m.groups()[:2] and not m.group(3):
+                    return f"transition without a label: {ln.strip()[:50]}"
+        if len(ids) > 9:
+            return f"{len(ids)} states (at most 9)"
+    return None

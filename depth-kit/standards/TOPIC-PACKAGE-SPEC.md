@@ -68,3 +68,4 @@ The reference seed `depth/seed2/K-GEN01/` meets all of them (16,647 words, 73 la
 - `0-start-here.md` and `data/` ship with the package (`tools/finalize.py`); the gate checks them with `--spec`.
 - Flashcards: `FLASHCARD-STANDARD.md`. Drills and practice labs: `DRILL-AND-PRACTICE-STANDARD.md`. The gate enforces both when run with `--spec`; the reference seed predates them and is checked without `--spec`.
 - The learner edition (`tools/build_edition.py`) shows each cards section as flip cards in place, hides answers and practice-lab solutions until opened, and exports an Anki deck.
+- Figures: Mermaid diagrams (`FIGURE-STANDARD.md`), counted and structure-checked by the gate with `--spec`; a text-box drawing is not a figure.

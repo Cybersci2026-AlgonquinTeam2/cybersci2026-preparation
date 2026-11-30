@@ -1,6 +1,6 @@
 # Portable standard: generating comprehensive learning content with local models first (a delegated agent is an optional lane)
 
-Status: proposed, 2026-11-30. Version 2.3 (adds the delegated-agent lane and operating model, the learner package and edition, the flashcard, drill, practice and quiz rules, and the review lane; see the change log in section 16). Version 2.0 (v1.0 assumed a frontier model for reference pages; v2.0 removes that dependency). A project-independent standard for any repository that generates study material (certification prep, CTF training, technical courses) using only models that run on hardware you control, plus deterministic tools and a human owner. It is distilled from two efforts: the credential content factory (grounding, lanes, status ladder, adaptive-mastery rules) and the cybersci-prep depth pilot (the multi-part topic package, the executable gate, the local-model trial). Where a project has a narrower standard, the narrower one wins for its own detail; this document supplies the contract and the mechanisms.
+Status: proposed, 2026-11-30. Version 2.4 (figures are Mermaid diagrams, not text boxes; adds the delegated-agent lane and operating model, the learner package and edition, the flashcard, drill, practice and quiz rules, and the review lane; see the change log in section 16). Version 2.0 (v1.0 assumed a frontier model for reference pages; v2.0 removes that dependency). A project-independent standard for any repository that generates study material (certification prep, CTF training, technical courses) using only models that run on hardware you control, plus deterministic tools and a human owner. It is distilled from two efforts: the credential content factory (grounding, lanes, status ladder, adaptive-mastery rules) and the cybersci-prep depth pilot (the multi-part topic package, the executable gate, the local-model trial). Where a project has a narrower standard, the narrower one wins for its own detail; this document supplies the contract and the mechanisms.
 
 **Frontier models are optional, never required.** A project may use one for any lane in section 3; if it does, it records provenance exactly as for a local model and the project's gates apply unchanged. Nothing in this standard depends on one.
 
@@ -107,6 +107,7 @@ A deterministic program, versioned with the content, run on every candidate:
 9. **Learner package (with a spec):** every data file the spec names is in `data/`, byte-identical to the fixture the labs ran on, and named in `0-start-here.md`.
 10. **Flashcards:** the line shape `Front: ... Back: ...`; front at most 40 words and back at most 45; exactly one blank in a cloze; no two fronts share a run of 8 words.
 11. **Drills (with a spec):** every micro-drill has `*Example.*`, `**Your turn.**` and `**Check.**`, and every command quoted in an example runs on the shipped data and prints something.
+13. **Figures (with a spec):** every figure is a Mermaid block, none is a text-box drawing, at least the minimum count, each with a known diagram type, at most 9 nodes (6 participants in a sequence diagram), a label on every edge and no scripts. The check is structural: it does not render the diagram (`FIGURE-STANDARD.md`).
 12. **Practice labs (with a spec):** at least six hands-on practice labs in the practice bank, each with task, success shape, a four-tier hint ladder and a solution block, and no solution command repeats a part 2 command.
 
 **A new check ships with controls.** Before a check is trusted it is shown to pass a page that satisfies it and to fail copies that break exactly that rule, and its threshold is calibrated on real pages: a word-overlap threshold for flashcards was rejected because it flagged pairs in the hand-built seed, while "no shared 8-word run" separated the seed (0 pairs) from the generated pages (62 and 8). Checks 9, 11 and 12 apply when the gate is given a spec; the reference seed predates them and is checked without one.
@@ -219,6 +220,7 @@ Added in version 2.2: `tools/finalize.py`, `tools/build_edition.py`, `tools/card
 Version this document with the content. A change to a gate, a threshold or a status rule updates the standard in the same commit and says why. A conflict between this document and a narrower project standard is a defect to fix in one of them, not a rule to work around.
 
 ### Change log
+- **2.4 (2026-11-30).** Figures are Mermaid diagrams, not text-box drawings (`FIGURE-STANDARD.md`, gate check 13). Owner decision. The learner edition renders them and keeps the source visible if the library cannot load.
 - **2.3 (2026-11-30).** Operating model: the delegated agent does content, revision and review; the orchestrator is the control plane only (section 3). Review lane with a blind bundle, quote validation and planted-defect recall (section 9.1). Quiz shape pinned and gated (drill and practice standard, section 4).
 - **2.2 (2026-11-30).** Delegated-agent lane and the deterministic Fixer role (section 3). Learner package: `data/` and `0-start-here.md` (sections 4, 8.9, 11.1). Flashcard standard v1.0 and gate checks 10. Drill and practice standard v1.0 and gate checks 11 and 12. Learner edition and card demos (11.1). New checks ship with controls (section 8). Lessons 10 to 14 (Appendix B). Why: the first pages written by a hosted agent passed the version 2.1 gate and were then read by the owner, who found the gaps named in section 8.
 - **2.0 (2026-11-26).** Removed the dependency on a frontier model; local-only workflow.
@@ -236,6 +238,8 @@ Lab block:              ```lab  then lines  $ command   (output is filled by the
 Rule tag / figure kind: {A13} {V9} {P7}   {fig:flow}
 Critic finding:         page quote | rule or source it conflicts with | severity | resolved / declined + reason
 ```
+
+**Figure (2.4):** a fenced `mermaid` block, then a caption line `*Figure: ...*` ending with its rule tags and `{fig:kind}`, then one `In words:` sentence.
 
 **Added in 2.2.** Flashcard: `- [concept|cloze|scenario|contrast|trace][easy|medium|trap] Front: ... Back: ...`, one per line, nothing after the back. Micro-drill: `N. **Drill** *Example.* ... **Your turn.** ... **Check.** ...` on one line. Practice lab: `### Practice lab P1. Title` then `**Data.**`, `**Task.**`, `**Success looks like.**`, `**Stuck?**` with `- Hint 1:` to `- Hint 4:`, and `**Solution.**` with a `lab` block of `$ command` lines (the gate writes the output).
 

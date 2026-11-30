@@ -141,12 +141,28 @@ table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}th,t
 details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;margin:6px 0;display:block}summary{cursor:pointer;color:var(--acc);font-size:14px}
 .deck{margin:14px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.deck .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.deck button,.deck select{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--code);color:var(--fg);cursor:pointer}
 .deck .card{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:150px;padding:16px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}.deck .card:focus{outline:2px solid var(--acc)}
-.deck .side{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.deck .text{font-size:18px;margin:10px 0}.deck .hint{color:var(--mut);font-size:12px}.deck .count,.deck .score{color:var(--mut);font-size:13px}"""
+.deck .side{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.deck .text{font-size:18px;margin:10px 0}.deck .hint{color:var(--mut);font-size:12px}.deck .count,.deck .score{color:var(--mut);font-size:13px}
+pre.mermaid{background:var(--card);text-align:center;white-space:pre;overflow-x:auto}pre.mermaid svg{max-width:100%;height:auto}"""
+
+
+MERMAID = """<script src="https://cdn.jsdelivr.net/npm/mermaid@11.4.1/dist/mermaid.min.js"></script>
+<script>
+(function(){
+  var blocks=[].slice.call(document.querySelectorAll("pre > code.language-mermaid"));
+  blocks.forEach(function(c){var d=document.createElement("pre");d.className="mermaid";d.textContent=c.textContent;c.parentNode.replaceWith(d)});
+  if(window.mermaid&&blocks.length){
+    var dark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;
+    try{mermaid.initialize({startOnLoad:false,securityLevel:"strict",theme:dark?"dark":"default"});mermaid.run({querySelector:"pre.mermaid"})}catch(e){}
+  } else if(blocks.length){
+    document.querySelectorAll("pre.mermaid").forEach(function(p){var n=document.createElement("div");n.className="file";n.textContent="diagram source (the diagram viewer could not load; the text below is the diagram)";p.parentNode.insertBefore(n,p)});
+  }
+})();
+</script>"""
 
 
 def page(title, body_html, banner, nav=""):
     return (f'<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{html.escape(title)}</title>'
-            f"<style>{CSS}</style></head><body><header><strong>{html.escape(title)}</strong></header><main>{banner}{nav}{body_html}</main></body></html>")
+            f"<style>{CSS}</style></head><body><header><strong>{html.escape(title)}</strong></header><main>{banner}{nav}{body_html}</main>{MERMAID}</body></html>")
 
 
 def main():

@@ -142,7 +142,7 @@ def mark(name, what):
 
 # ---------------------------------------------------------------- measure
 def figs_count(t):
-    return len([b for lang, b in re.findall(r"^```(\w*)\n(.*?)^```$", t, re.S | re.M) if lang == "" and BOX.search(b)])
+    return len([b for lang, b in re.findall(r"^```(\w*)\n(.*?)^```$", t, re.S | re.M) if (lang == "" and BOX.search(b)) or lang == "mermaid"])
 
 
 def measure():
@@ -188,6 +188,28 @@ def step_labs():
 
 # ---------------------------------------------------------------- 2 figures
 def figure_for(rule_id):
+    """One Mermaid figure (standards/FIGURE-STANDARD.md) for a visual rule; the model writes the diagram, code checks it with gatelib.mermaid_problem."""
+    rname = cat["V"][str(rule_id)][0]
+    user = (f"Topic: {spec['title']}. Data: {data_desc}.\nDraw ONE Mermaid diagram that shows the visual principle: '{rname}', applied to this topic.\n"
+            "Use flowchart, sequenceDiagram or stateDiagram-v2. At most 9 nodes (6 participants in a sequence diagram). EVERY edge carries a label: A[\"input\"] -->|\"filter\"| B[\"result\"]. "
+            "Put labels with spaces in double quotes. No HTML, no click handlers.\n"
+            "Output exactly: one ```mermaid block, then one line starting 'Figure:' with a caption of at most 18 words, then one line starting 'In words:' with one sentence. Nothing else.")
+    for _ in range(3):
+        t = ask("You write small, correct Mermaid diagrams for a study page.", user)
+        m = re.search(r"```mermaid\n(.*?)```", t, re.S)
+        if not m:
+            continue
+        d = m.group(1).rstrip()
+        if L.mermaid_problem(d) is None and not any(w in d.lower() for w in ("just", "simply", "obviously")):
+            cap = re.search(r"(?m)^Figure:\s*(.+)$", t)
+            iw = re.search(r"(?m)^In words:\s*(.+)$", t)
+            caption = (cap.group(1).strip() if cap else rname)[:140]
+            words = (iw.group(1).strip() if iw else caption)[:240]
+            return f"```mermaid\n{d}\n```\n*Figure: {caption}* `{{V{rule_id}}}`\nIn words: {words}\n"
+    return None
+
+
+def figure_for_ascii(rule_id):                      # legacy text-box version, no longer used (kept for reference)
     rname = cat["V"][str(rule_id)][0]
     user = (f"Topic: {spec['title']}. Data: {data_desc}.\nDraw ONE ASCII diagram that shows the visual principle: '{rname}', applied to this topic.\n"
             "Use box-drawing characters (┌ ─ ┐ │ └ ┘ ► ▼). At most 9 boxes, lines under 64 characters.\n"
