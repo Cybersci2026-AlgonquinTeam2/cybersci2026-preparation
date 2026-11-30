@@ -2,7 +2,7 @@
 """Copy a topic folder and plant known defects in it (for the Critic's planted-defect control, standards section 9).
 
     python tools/plant_defects.py TOPIC_DIR OUT_DIR   -> writes OUT_DIR/*.md and OUT_DIR/planted.json
-Defect kinds: quiz-verdict-flipped, hint-4-removed, claim-with-unrelated-quote, sentence-negated, off-topic-sentence, skip-word-inserted.
+Defect kinds: quiz-verdict-flipped, hint-4-removed, claim-with-unrelated-quote, sentence-negated, off-topic-sentence, skip-word-inserted, and three that need running a command to find: card-answer-wrong, drill-example-wrong, start-here-count-wrong.
 Defects in the same file are planted at least 15 lines apart so one finding cannot be credited to two defects.
 """
 import json
@@ -13,7 +13,7 @@ from pathlib import Path
 
 src, dst = Path(sys.argv[1]), Path(sys.argv[2])
 dst.mkdir(parents=True, exist_ok=True)
-for f in src.glob("[1-9]-*.md"):
+for f in src.glob("[0-9]-*.md"):
     shutil.copy(f, dst / f.name)
 planted = []
 used = {}   # file -> line indexes already edited
@@ -84,7 +84,42 @@ def skip_word(lines, blocked):
             return i, ln + " This is obviously the only correct way to do it.", ln
 
 
+def _bump(s):
+    """Change the first digit of s so the number is different but still plausible."""
+    for k, ch in enumerate(s):
+        if ch.isdigit():
+            return s[:k] + str((int(ch) + 3) % 10) + s[k + 1:]
+    return s
+
+
+def card_wrong(lines, blocked):
+    """A flashcard whose front quotes a command and whose back is a backticked number: change a digit of the answer (checkable by running the command)."""
+    for i, ln in enumerate(lines):
+        m = re.match(r"^(- \[\w+\]\[\w+\] Front: .*`[^`]+`.* Back: )`([^`]*\d[^`]*)`(.*)$", ln)
+        if m and free(i, blocked) and _bump(m.group(2)) != m.group(2):
+            return i, f"{m.group(1)}`{_bump(m.group(2))}`{m.group(3)}", ln
+
+
+def drill_wrong(lines, blocked):
+    """A drill example that says what a command prints: change a digit of the printed result (checkable by running the command)."""
+    for i, ln in enumerate(lines):
+        m = re.match(r"^(\d+\. \*\*Drill\*\* \*Example\.\*.*? prints? `)([^`]*\d[^`]*)(`.*)$", ln)
+        if m and free(i, blocked) and _bump(m.group(2)) != m.group(2):
+            return i, f"{m.group(1)}{_bump(m.group(2))}{m.group(3)}", ln
+
+
+def start_wrong(lines, blocked):
+    """The start page's table of data files states a line count: make it wrong (checkable with wc -l)."""
+    for i, ln in enumerate(lines):
+        m = re.match(r"^(\| `data/[^`]+` \|.*?, )(\d+)( lines.*)$", ln)
+        if m and free(i, blocked):
+            return i, f"{m.group(1)}{int(m.group(2)) + 7}{m.group(3)}", ln
+
+
 edit("3-retrieve.md", flip_verdict, "quiz-verdict-flipped")
+edit("3-retrieve.md", card_wrong, "card-answer-wrong")
+edit("8-practice-bank.md", drill_wrong, "drill-example-wrong")
+edit("0-start-here.md", start_wrong, "start-here-count-wrong")
 edit("2-do.md", drop_hint4, "hint-4-removed")
 edit("5-reference.md", bad_claim, "claim-with-unrelated-quote")
 edit("1-learn.md", negate, "sentence-negated")

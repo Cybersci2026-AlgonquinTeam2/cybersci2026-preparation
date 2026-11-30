@@ -36,7 +36,7 @@ for src, lab in ((a.real, real_label), (a.plant, plant_label)):
     shutil.copytree(src, bundle / lab, ignore=shutil.ignore_patterns("PROVENANCE.md", "__pycache__"))
 subprocess.run([sys.executable, str(here / "plant_defects.py"), str(bundle / plant_label), str(bundle / (plant_label + "-planted"))], check=True, capture_output=True)
 planted = json.loads((bundle / (plant_label + "-planted") / "planted.json").read_text(encoding="utf-8"))
-for f in (bundle / (plant_label + "-planted")).glob("[1-9]-*.md"):       # the planted parts replace the clean ones; planted.json is moved to the key
+for f in (bundle / (plant_label + "-planted")).glob("[0-9]-*.md"):       # the planted parts replace the clean ones; planted.json is moved to the key
     shutil.copy(f, bundle / plant_label / f.name)
 shutil.rmtree(bundle / (plant_label + "-planted"))
 keys = Path(a.keys)
