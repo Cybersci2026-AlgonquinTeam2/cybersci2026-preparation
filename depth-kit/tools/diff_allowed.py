@@ -47,7 +47,19 @@ def zones(lines):
                 j += 1
             body = "\n".join(lines[i + 1:j])
             if "figures" in allow and (lang == "mermaid" or (lang == "" and BOX.search(body))):
-                z |= set(range(max(i - 1, 0), min(j + 5, len(lines))))
+                k = j + 1                                      # the caption cluster right after the block: caption, tag and In words lines (at most 6 lines, blanks skipped)
+                taken = 0
+                while k < len(lines) and taken < 6:
+                    t = lines[k].strip()
+                    if t == "":
+                        k += 1
+                        continue
+                    if re.match(r"^\*{1,2}Figure|^In words:|^\{(fig|V)", t) or "{fig:" in t:
+                        taken += 1
+                        k += 1
+                        continue
+                    break
+                z |= set(range(max(i - 1, 0), k))
             i = j
         i += 1
     return z
