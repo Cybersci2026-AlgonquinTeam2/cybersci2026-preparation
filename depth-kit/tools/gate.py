@@ -129,6 +129,19 @@ def main():
     cards = re.findall(r"^- \[(\w+)\]\[(easy|medium|trap)\]", body, re.M)
     badcards = [c for c in re.findall(r"^- \[\w+\]\[(?:easy|medium|trap)\].*$", body, re.M) if not re.match(r"^- \[\w+\]\[\w+\] Front: .+ Back: .+$", c)]
     add("flashcards are written as 'Front: ... Back: ...' (decks are built from that shape)", not badcards, f"{len(badcards)} card lines do not match, e.g. {[c[:70] for c in badcards[:1]]}")
+    # flashcard standard (standards/FLASHCARD-STANDARD.md): size, one blank per cloze, distinct fronts
+    parsed = [re.match(r"^- \[(\w+)\]\[\w+\] Front: (.+?) Back: (.+)$", c) for c in re.findall(r"^- \[\w+\]\[(?:easy|medium|trap)\].*$", body, re.M)]
+    parsed = [m for m in parsed if m]
+    toolong = [m.group(2)[:50] for m in parsed if len(m.group(2).split()) > 40 or len(m.group(3).split()) > 45]
+    add("flashcard size: front at most 40 words, back at most 45", not toolong, f"{len(toolong)} too long, e.g. {toolong[:1]}")
+    badcloze = [m.group(2)[:50] for m in parsed if m.group(1) == "cloze" and m.group(2).count("___") != 1]
+    add("cloze cards have exactly one blank (___)", not badcloze, f"{len(badcloze)} wrong, e.g. {badcloze[:1]}")
+    runs = []
+    for m in parsed:
+        w = re.findall(r"[a-z0-9_]+", m.group(2).lower())
+        runs.append({" ".join(w[i:i + 8]) for i in range(len(w) - 7)})
+    clash = [(i, j) for i in range(len(runs)) for j in range(i + 1, len(runs)) if runs[i] & runs[j]]
+    add("flashcards are distinct: no two fronts share an 8-word run", not clash, f"{len(clash)} pairs share a run, e.g. {[parsed[clash[0][0]].group(2)[:60], parsed[clash[0][1]].group(2)[:60]] if clash else []}")
     per = {t: sum(1 for c in cards if c[0] == t) for t in cfg["card_types"]}
     add("flashcards by type", len(cards) >= T["min_cards"] and all(v >= T["min_cards_per_type"] for v in per.values()), f"{len(cards)} cards {per}")
     il1 = texts["3-retrieve.md"].split("### Interleaved set")[-1].split("### Spaced")[0]

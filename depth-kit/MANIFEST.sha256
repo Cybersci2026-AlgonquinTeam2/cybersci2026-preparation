@@ -1,5 +1,5 @@
 9fa6ca9ea420485f7a0cfa5ffb1cca997f7a3699093664fc5b2edd3a8f72ea38 *./INSTALL-credential-factory.md
-b122860b994715936bed3de38d53b21d6f5baa877a2df5eeedd03f54f9ee3956 *./README.md
+cd74a7bba0276b1040aa9b362a459531afd731151271d0b68b1635ae93a3601e *./README.md
 6f4eac3c29af8dacd1df3985b23bc7e39baeb020db79cf448816e59ad30d7cc9 *./config/credential-factory.project.json
 f0e1f9112623360b4aad7a30f96a9430059116e7f7f3ae6aa9d12088075dc17f *./config/project.json
 4e1360e01f9de7b8c30f7a822bac64bbc4dc695116ee333242865860cf2dcccf *./config/rule-catalog.json
@@ -23,6 +23,7 @@ f270619f0481380722ccc4f2ef212f486d03ba370dc39524a8b60dfb6fdef19f *./example/spec
 457e15007da6731279839bfb901032ca614dbb52fa844f4125eb0dd1131763e4 *./example/spec/K-SET01.json
 45309f493e332b6c4fb30c7392ce42bb08e984d597ef66b90d5c2c61e78a4003 *./example/spec/K-TXT01.json
 456282cacf0d5550194316f2ff4193308da7ebd03879ce6f4ac2c743d6f17267 *./example/spec/make_specs.py
+bd4a9d7fd4578bcd1ca2c9c199cbfdd56303cd56384b50c83c40aa95ebbef59e *./standards/FLASHCARD-STANDARD.md
 70bc4f063310fb2f5a7b43bd2d1d7b7282ee3de6319ddf19d428141aa9573a61 *./standards/PORTABLE-LEARNING-CONTENT-STANDARD.md
 eda48fa9d68451f65ed310d0eb69c1869d448df31b2b6792f5489140f17f02e1 *./standards/TOPIC-PACKAGE-SPEC.md
 c0f4a6876cc77af91d3150ee215bc9ea7ecc2248d383bef11a8fd691d8339b88 *./templates/backlog.template.csv
@@ -35,7 +36,7 @@ d99014562c2ed0766e2ca2dd54d3d32f7b2f235a7df18a6ab186dbf6de370499 *./templates/to
 275f380599526e5c6ecc02fc046ce64b0f41b39c7e0d7fd127ab37114dc7c5d2 *./tools/critic_control.py
 894798c12001a019cbd43b12b548777a6ab29c2a4e1914a2d05585814d38dbcb *./tools/finalize.py
 95f047434d0d87a599d0070d403221c86218af8d3807a6ac3552e9a8611f4dd2 *./tools/fixers.py
-295273967eba7d0deaaa52c3748284dbb100f5e784d31819aa5ee42cce314eff *./tools/gate.py
+78156b4694ea9851d8867e7266347e3ee0f8488edc2ed7ca0965140011f8d028 *./tools/gate.py
 ba6116a0069f50dc430192d21db49e9fc6e5548f07e5326be0f3f196a6d52593 *./tools/gatelib.py
 d4829ce05d9401377cc691c69bf846aeabf69828dea4c02a7770b1531ff36b5e *./tools/gen.py
 c06713d12366557a10109112cb3b0ff426a7f54ccda5d546c14bbb1f730e490c *./tools/kitconfig.py
