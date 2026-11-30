@@ -104,7 +104,7 @@ A deterministic program, versioned with the content, run on every candidate:
 6. **Execution:** every lab command runs and matches.
 7. **Originality:** at most 15 percent of 8-word runs repeat the format example (the seed), so a model shown an example cannot pass by repeating it.
 8. **Topic-fit:** the page's terms come from its own spec (a keyword list per topic); a candidate whose cheat sheet or claims describe a different topic fails.
-9. **Learner package (with a spec):** every data file the spec names is in `data/`, byte-identical to the fixture the labs ran on, and named in `0-start-here.md`.
+9. **Learner package (with a spec):** every data file the spec names is in `data/`, byte-identical to the fixture the labs ran on, and named in `0-start-here.md`; and `data/` holds only the files the spec names, so no lab may depend on a derived or helper file (a page whose labs needed four extra sorted-list files passed its author's own gate run and failed the shared fixture).
 10. **Flashcards:** the line shape `Front: ... Back: ...`; front at most 40 words and back at most 45; exactly one blank in a cloze; no two fronts share a run of 8 words.
 11. **Drills (with a spec):** every micro-drill has `*Example.*`, `**Your turn.**` and `**Check.**`, and every command quoted in an example runs on the shipped data and prints something.
 13. **Figures (with a spec):** every figure is a Mermaid block, none is a text-box drawing, at least the minimum count, each with a known diagram type, at most 9 nodes (6 participants in a sequence diagram), a label on every edge and no scripts. The check is structural: it does not render the diagram (`FIGURE-STANDARD.md`).

@@ -205,6 +205,8 @@ def main():
                 p, q = tdir / "data" / f, Path(a.data) / f
                 if p.exists() and q.exists() and p.read_bytes() != q.read_bytes():
                     differs.append(f)
+        extra_data = sorted(f.name for f in (tdir / "data").iterdir() if f.is_file() and f.name not in need) if (tdir / "data").is_dir() else []
+        add("data/ holds only the files the spec names (no derived or helper files the labs depend on)", not extra_data, f"extra files: {extra_data}")
         add("package ships its data files and names them in 0-start-here.md", not (absent or unnamed or differs) and sh.exists(), f"start-here {'present' if sh.exists() else 'MISSING'}; data missing {absent}; not named {unnamed}; differs from the fixture {differs}. Fix: python3 tools/finalize.py TOPIC_DIR --spec SPEC --data DATA_DIR (copies the data files into the package and writes 0-start-here.md; do not write them by hand)")
         # drill and practice standard (standards/DRILL-AND-PRACTICE-STANDARD.md): a worked example in every micro-drill, and hands-on practice labs in the practice bank
         drills = re.findall(r"^\d+\. \*\*Drill\*\*.*$", body, re.M)

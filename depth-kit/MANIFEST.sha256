@@ -26,7 +26,7 @@ f270619f0481380722ccc4f2ef212f486d03ba370dc39524a8b60dfb6fdef19f *./example/spec
 6ddb3efeacc4f639394eed84f0c999eaa35951ec5afa33d387d290b0101049b6 *./standards/DRILL-AND-PRACTICE-STANDARD.md
 bb6db3113142f4fea3762cd34b8c72a5e77b26bff27f12ecb7dd4cc6904b35b7 *./standards/FIGURE-STANDARD.md
 bd4a9d7fd4578bcd1ca2c9c199cbfdd56303cd56384b50c83c40aa95ebbef59e *./standards/FLASHCARD-STANDARD.md
-41ef1d8bc0159e1b4a2a42a38b5a7ee8a5283d8646c6a614049700f73effeae6 *./standards/PORTABLE-LEARNING-CONTENT-STANDARD.md
+fe5580a0f26cb7409604475cc87742d4c8acf2259de8ef009b71e588cb78ee96 *./standards/PORTABLE-LEARNING-CONTENT-STANDARD.md
 d50359882a1dc673f3bcb02f2ade488d9ffc143502fea264f0965cf4f5c4fc00 *./standards/TOPIC-PACKAGE-SPEC.md
 c0f4a6876cc77af91d3150ee215bc9ea7ecc2248d383bef11a8fd691d8339b88 *./templates/backlog.template.csv
 8f7dfe9e404bbbb2ddfa646d0983a536b9a5eac544bb2f4d45c3e0283729bdbe *./templates/source-capture.template.md
@@ -36,11 +36,11 @@ abc01101ab6d64f485ebb2f20d1fe46e3c064a9a5d86daeec0bfb1d3235c1452 *./tools/build_
 0c20bd7260d6f640ac5ef3d27930d8e37c27d9944e31bf50775c808910076711 *./tools/card_demos.py
 22cf5b95ee0bfe669074e1f56382edea6252f4a9856eb7c438004f4d56f650d2 *./tools/critic.py
 275f380599526e5c6ecc02fc046ce64b0f41b39c7e0d7fd127ab37114dc7c5d2 *./tools/critic_control.py
-670cad0134c232eae38cb0c5d6961ccacf4313828917f6c84da1ce91139d28ac *./tools/diff_allowed.py
+fb817d954cc5fc4799f0cb5a4a241999c1142bf039f9b598dfe60750e4145090 *./tools/diff_allowed.py
 f02f367d53699d6f4b4c997baf55c34c6ecc113727bb71564ed18eb902474d64 *./tools/fetch_mermaid.py
 894798c12001a019cbd43b12b548777a6ab29c2a4e1914a2d05585814d38dbcb *./tools/finalize.py
 95f047434d0d87a599d0070d403221c86218af8d3807a6ac3552e9a8611f4dd2 *./tools/fixers.py
-2b7f329dce86eda00cd2af7dceb9fb7ba26e94a8f2d9eaa8e1de1ecaab9fbd70 *./tools/gate.py
+1604f5f5e651e21ab283f8d90bbb65708a2f098150b66fc202f7def7de79f24c *./tools/gate.py
 0bb00e2dfc4e924e484fa8c516eba406ff2fe73599c1cf595d8c1c514bbc99d2 *./tools/gatelib.py
 03c554364a694bce3dfa8b4f6a2acaf423df0aa5eec829e4036247c071154da7 *./tools/gen.py
 c06713d12366557a10109112cb3b0ff426a7f54ccda5d546c14bbb1f730e490c *./tools/kitconfig.py
