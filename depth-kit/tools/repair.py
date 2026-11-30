@@ -10,6 +10,7 @@ OUTDIR/cand-NN/units/*.json are the unit checkpoints written by gen.py. Each rou
 Everything is recorded in OUTDIR/repair-log.json. A unit that cannot be repaired stays failing; nothing is promoted or hidden.
 """
 import argparse
+import re
 import json
 import shutil
 import subprocess
@@ -52,19 +53,57 @@ def meta(name):
     kind = "core" if name.startswith("core") else "ext"
     n = int(name[len(kind):])
     if kind == "core":
-        title, words, _how, checks = CORE[n]
-        return f"## {n}. {title}", words, checks, core_ex.get(n, "")
-    _f, title, words, _how, checks = EXT[n]
-    return f"# {title}", words, checks, ext_ex.get(n, "")
+        title, words, how, checks = CORE[n]
+        return f"## {n}. {title}", words, checks, core_ex.get(n, ""), how
+    _f, title, words, how, checks = EXT[n]
+    return f"# {title}", words, checks, ext_ex.get(n, ""), how
+
+
+extra_tags = {}
+TAG = re.compile(r"[{]([AVP])([0-9]+)[}]")
+
+
+def assign_missing_tags():
+    """Rules the whole topic does not yet carry are given to the unit that owns them: the unit whose instruction names the tag, else the seed unit that carries it."""
+    cat = kitconfig.rule_catalog(cfg)
+    app = kitconfig.applicable_rules(cfg)
+    have = set()
+    for f in units_dir.glob("*.json"):
+        have |= {(m.group(1), int(m.group(2))) for m in TAG.finditer(json.loads(f.read_text(encoding="utf-8"))["text"])}
+    owners = {}
+    for n, (_t, _w, how, _c) in CORE.items():
+        for m in TAG.finditer(how):
+            owners.setdefault((m.group(1), int(m.group(2))), f"core{n}")
+    for n, (_f, _t, _w, how, _c) in EXT.items():
+        for m in TAG.finditer(how):
+            owners.setdefault((m.group(1), int(m.group(2))), f"ext{n}")
+    for n, txt in core_ex.items():
+        for m in TAG.finditer(txt):
+            owners.setdefault((m.group(1), int(m.group(2))), f"core{n}")
+    for n, txt in ext_ex.items():
+        for m in TAG.finditer(txt):
+            owners.setdefault((m.group(1), int(m.group(2))), f"ext{n}")
+    notes = {}
+    for k in "AVP":
+        for i in sorted(int(x) for x in app[k]):
+            if (k, i) not in have and (k, i) in owners:
+                u = owners[(k, i)]
+                tag = "{" + f"{k}{i}" + "}"
+                extra_tags.setdefault(u, [])
+                if tag not in extra_tags[u]:
+                    extra_tags[u].append(tag)
+                notes.setdefault(u, []).append(f"the topic does not yet use rule {tag} ({cat[k][str(i)][0]}): add an element in this unit that implements it and write the tag {tag} on it")
+    (out / "extra-tags.json").write_text(json.dumps(extra_tags, indent=1), encoding="utf-8")
+    return notes
 
 
 def unit_failures():
     res = {}
     for f in sorted(units_dir.glob("*.json")):
         name = f.stem
-        heading, words, checks, example = meta(name)
+        heading, words, checks, example, how = meta(name)
         text = json.loads(f.read_text(encoding="utf-8"))["text"]
-        res[name] = unit_checks(text, heading, checks, example, cfg, words, spec, pack_norm)
+        res[name] = unit_checks(text, heading, checks, example, cfg, words, spec, pack_norm, how, extra_tags.get(name, ()))
     return res
 
 
@@ -76,7 +115,7 @@ def apply_fixers():
     total = {}
     for f in sorted(units_dir.glob("*.json")):
         d = json.loads(f.read_text(encoding="utf-8"))
-        text, fx = fixers.sanitize(d["text"], cfg, pack_norm)
+        text, fx = fixers.sanitize(d["text"], cfg, pack_norm, set(spec["data"]))
         if f.stem == "core14":
             text, n = mastery.fill_mastery(text, spec, url, model, cfg["models"]["num_ctx"], chat, extra)
             if n:
@@ -105,6 +144,8 @@ def gen(redo, feedback, rnd):
            "--best-of", str(a.best_of), "--round", str(rnd), "--threads", str(a.threads)]
     if redo:
         cmd += ["--redo", ",".join(redo), "--feedback", str(fb)]
+    if extra_tags:
+        cmd += ["--extra-tags", str(out / "extra-tags.json")]
     for flag, val in (("--model", a.model), ("--url", a.url), ("--config", a.config)):
         if val:
             cmd += [flag, val]
@@ -122,7 +163,12 @@ d, gfail = gate()
 log.append({"round": 0, "mechanical_fixes": fixed, "units_failing": {k: v for k, v in before.items() if v}, "gate_failed": len(gfail), "gate_failed_checks": gfail, "words": d["words"]})
 print(f"round 0: {sum(1 for v in before.values() if v)} units failing, gate failed {len(gfail)} checks, {d['words']} words")
 for rnd in range(1, a.rounds + 1):
+    notes = assign_missing_tags()
+    before = unit_failures()
     bad = {k: v for k, v in before.items() if v}
+    for u, ns in notes.items():
+        bad.setdefault(u, [])
+        bad[u] = bad[u] + [x for x in ns if x not in bad[u]]
     if d["pass"] or not bad:
         break
     snap = {k: (units_dir / f"{k}.json").read_text(encoding="utf-8") for k in bad}
@@ -130,7 +176,8 @@ for rnd in range(1, a.rounds + 1):
     after = unit_failures()
     reverted = []
     for k in bad:
-        if len(after[k]) > len(bad[k]):          # a worse rewrite is never kept
+        placeholder = "[unit not generated" in json.loads((units_dir / f"{k}.json").read_text(encoding="utf-8"))["text"]
+        if placeholder or len(after[k]) > len(bad[k]):          # a worse rewrite, or a placeholder from a failed call, is never kept
             (units_dir / f"{k}.json").write_text(snap[k], encoding="utf-8")
             reverted.append(k)
     if reverted:

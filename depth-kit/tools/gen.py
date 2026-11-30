@@ -112,8 +112,15 @@ def chat(url, model, system, user, num_ctx, temp, num_predict, seed, extra=None)
     return re.sub(r"^<think>.*?</think>\s*", "", r["message"]["content"].strip(), flags=re.S), r.get("eval_count", 0)
 
 
-def unit_checks(text, heading, checks, example, cfg, words=None, spec=None, pack_norm=None):
+def unit_checks(text, heading, checks, example, cfg, words=None, spec=None, pack_norm=None, how="", extra_tags=()):
     fails = []
+    need = sorted(set(re.findall(r"\{[AVP]\d+\}|\{fig:\w+\}", how)) | set(extra_tags))
+    lack = [t for t in need if t not in text]
+    if lack:
+        fails.append(f"missing rule tags and figure kinds the unit must carry: {' '.join(lack)}")
+    seed_ladders = len(re.findall(r"(?m)^\s*- Hint 1", example))
+    if seed_ladders >= 2 and len(re.findall(r"(?m)^\s*- Hint 1", text)) < int(0.75 * seed_ladders):
+        fails.append(f"needs {int(0.75 * seed_ladders)}+ four-tier hint ladders ('- Hint 1:' to '- Hint 4:'), has {len(re.findall(r'(?m)^[ ]*- Hint 1', text))}")
     if words and len(text.split()) < 0.8 * words:
         fails.append(f"too short: {len(text.split())} words, about {words} needed")
     for t in (spec or {}).get("must_not_contain", []):
@@ -164,6 +171,7 @@ def main():
     ap.add_argument("--only", help="comma list of units to generate, e.g. 1,2,6 (testing)")
     ap.add_argument("--redo", help="comma list of units to regenerate even if checkpointed, e.g. core8,ext7")
     ap.add_argument("--feedback", help="JSON file {unit: [failure strings]} appended to that unit's prompt")
+    ap.add_argument("--extra-tags", help="JSON file {unit: [tag, ...]}: extra rule tags a unit must carry (written by repair.py)")
     ap.add_argument("--round", type=int, default=0, help="repair round; changes the sampling seed")
     ap.add_argument("--cpu", action="store_true", help="run the model on CPU and system RAM (Ollama num_gpu=0); also set by env GEN_CPU=1")
     ap.add_argument("--threads", type=int, default=32)
@@ -178,6 +186,7 @@ def main():
     pack = Path(a.pack).read_text(encoding="utf-8", errors="ignore")
     pack_hash = hashlib.sha256(pack.encode()).hexdigest()[:16]
     system = RULES.format(banned=", ".join(cfg["banned_words"]), tools=", ".join(spec["allowed_tools"]))
+    extra_tags = json.loads(Path(a.extra_tags).read_text(encoding="utf-8")) if a.extra_tags else {}   # {unit: ["{V1}", ...]} tags that repair assigned to a unit
     redo = set((a.redo or "").split(","))
     feedback = json.loads(Path(a.feedback).read_text(encoding="utf-8")) if a.feedback else {}
     pack_norm = L.norm(pack)
@@ -231,17 +240,23 @@ def main():
                     continue
                 if not text.startswith("#"):
                     text = heading + "\n\n" + text
-                text, fixes = fixers.sanitize(text, cfg, pack_norm)
+                text, fixes = fixers.sanitize(text, cfg, pack_norm, set(spec["data"]))
                 if kind == "core" and n == 14:
                     text, filled = mastery.fill_mastery(text, spec, url, model, M["num_ctx"], chat, extra)
                     if filled:
                         fixes["mastery_rows_written_to_template"] = filled
-                fails = unit_checks(text, heading, checks, example_full, cfg, words, spec, pack_norm)
+                fails = unit_checks(text, heading, checks, example_full, cfg, words, spec, pack_norm, how, extra_tags.get(f"{kind}{n}", ()))
                 attempts.append({"attempt": i + 1, "tokens": toks, "seconds": round(time.time() - t1), "failures": fails, "fixes": fixes})
                 if best is None or len(fails) < len(best[1]):
                     best = (text, fails)
                 if not fails:
                     break
+            if best is None and ck.exists():     # every call failed on a redo: keep the unit saved earlier, never overwrite it with a placeholder
+                saved = json.loads(ck.read_text(encoding="utf-8"))
+                parts_text[(kind, n)] = saved["text"]
+                prov.append(saved["entry"])
+                print(f"cand-{k:02d} {kind}{n}: every model call failed, kept the previously saved unit", flush=True)
+                continue
             if best is None:
                 best = (heading + "\n\n[unit not generated: every model call failed]", ["model call failed"])
             parts_text[(kind, n)] = best[0]

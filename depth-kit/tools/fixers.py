@@ -20,12 +20,20 @@ import kitconfig  # noqa: E402
 STATUS = ("Read", "Listing read", "Run", "Not run")
 
 
-def _labs(text, cfg, fixes):
+def _files_exist(cmd, files):
+    """A lab command may only name data files that exist in the topic's sample data (files=None skips the check)."""
+    if not files:
+        return True
+    named = re.findall(r"(?<![\w/.-])([\w-]+\.(?:csv|log|txt|json|tsv))\b", re.sub(r"'[^']*'|\"[^\"]*\"", "''", cmd))
+    return all(f in files for f in named)
+
+
+def _labs(text, cfg, fixes, files=None):
     def block(m):
         kept, dropped, has_cmd = [], 0, False
         for ln in m.group(1).splitlines():
             if ln.startswith("$ "):
-                if L.allowed(ln[2:], cfg) and ln[2:].strip().strip(".") != "":
+                if L.allowed(ln[2:], cfg) and ln[2:].strip().strip(".") != "" and _files_exist(ln[2:], files):
                     kept.append(ln)
                     has_cmd = True
                 else:
@@ -97,7 +105,19 @@ def _banned(text, cfg, fixes):
             in_code = not in_code
             out.append(ln)
             continue
-        if in_code or re.match(r"\| C\d+ \|", ln):
+        if in_code:
+            out.append(ln)
+            continue
+        if re.match(r"\| C\d+ \|", ln):               # claims rows: clean the claim and the note, never the quote
+            cells = ln.strip().strip("|").split("|")
+            if len(cells) == 5:
+                for j in (1, 4):
+                    for w in cfg["banned_words"]:
+                        cells[j] = re.sub(rf"\b{re.escape(w)}\b,?[ ]?", "", cells[j], flags=re.I)
+                new = "|" + "|".join(cells) + "|"
+                if new != ln:
+                    fixes["banned_words_removed"] = fixes.get("banned_words_removed", 0) + 1
+                ln = new
             out.append(ln)
             continue
         new = ln
@@ -113,9 +133,9 @@ def _banned(text, cfg, fixes):
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
-def sanitize(text, cfg, pack_norm=None):
+def sanitize(text, cfg, pack_norm=None, files=None):
     fixes = {}
-    text = _labs(text, cfg, fixes)
+    text = _labs(text, cfg, fixes, files)
     text = _tags(text, cfg, fixes)
     text = _claims(text, pack_norm, fixes)
     text = _banned(text, cfg, fixes)
