@@ -206,6 +206,24 @@ def main():
                 if p.exists() and q.exists() and p.read_bytes() != q.read_bytes():
                     differs.append(f)
         add("package ships its data files and names them in 0-start-here.md", not (absent or unnamed or differs) and sh.exists(), f"start-here {'present' if sh.exists() else 'MISSING'}; data missing {absent}; not named {unnamed}; differs from the fixture {differs}. Fix: python3 tools/finalize.py TOPIC_DIR --spec SPEC --data DATA_DIR (copies the data files into the package and writes 0-start-here.md; do not write them by hand)")
+        # drill and practice standard (standards/DRILL-AND-PRACTICE-STANDARD.md): a worked example in every micro-drill, and hands-on practice labs in the practice bank
+        drills = re.findall(r"^\d+\. \*\*Drill\*\*.*$", body, re.M)
+        noex = [d[:60] for d in drills if "*Example.*" not in d or "**Your turn.**" not in d or "**Check.**" not in d]
+        add("every micro-drill has *Example.* then **Your turn.** then **Check.**", not noex, f"{len(noex)} of {len(drills)} do not, e.g. {noex[:1]}")
+        if a.data:
+            spans = []
+            for d in drills:
+                seg = d.split("*Example.*", 1)[-1].split("**Your turn.**", 1)[0] if "*Example.*" in d else ""
+                spans += [c for c in re.findall(r"`([^`]+)`", seg) if c.split() and c.split()[0] in cfg["labs"]["allow"] and len(c.split()) > 1]
+            badex = L.run_inline(sorted(set(spans)), a.data, cfg)
+            add("commands quoted in drill examples run on the shipped data and print something", not badex, f"{len(badex)} of {len(set(spans))} fail, e.g. {badex[:1]}")
+        pb = texts.get("8-practice-bank.md", "")
+        pls = re.findall(r"(?ms)^### Practice lab P\d+\..*?(?=^### |^## |\Z)", pb)
+        good = [p for p in pls if "**Success looks like.**" in p and "```lab" in p and re.search(r"(?m)^\s*- Hint 4", p)]
+        add(f"practice bank has {T['min_practice_labs']}+ hands-on practice labs (task, success shape, four hints, solution)", len(good) >= T["min_practice_labs"], f"{len(pls)} found, {len(good)} complete")
+        part2 = {c for b in L.lab_blocks(texts.get("2-do.md", "")) for c, _ in b}
+        repeat = [c for p in pls for b in L.lab_blocks(p) for c, _ in b if c in part2]
+        add("practice labs are new work: no solution command repeats a part 2 lab command", not repeat, f"{len(repeat)} repeated, e.g. {repeat[:1]}")
     finish(a, checks, words, dict(A=len(got["A"]), V=len(got["V"]), P=len(got["P"]), figs=len(figs), kinds=len(kinds), labs=ncmd, cards=len(cards)))
 
 

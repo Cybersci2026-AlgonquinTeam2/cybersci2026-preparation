@@ -2,9 +2,9 @@
 """Build the learner edition of a finalized topic package (standards section 7). The source files stay as they are (the gate reads them); the edition is for people.
 
     python tools/build_edition.py TOPIC_DIR --out EDITION_DIR [--title T]
-Writes: index.html (all parts, part menu, answers hidden until opened, an interactive flashcard section), flipdeck.html (the deck on its own),
-        cards.csv and cards.apkg (Anki import), START-HERE.md and data/ (copied from the package).
-Needs the python packages markdown and genanki. A source line is never changed by this tool; hiding is done on the rendered copy only.
+Writes: index.html (all parts, part menu; answers hidden until opened; flashcards shown as flip cards IN PLACE where the source lists them, plus one deck of all cards),
+        flipdeck.html (the deck on its own), cards.csv and cards.apkg (Anki import), START-HERE.md and data/ (copied from the package).
+Needs the python packages markdown and genanki. A source line is never changed by this tool; hiding and card widgets are done on the rendered copy only.
 """
 import argparse
 import csv
@@ -23,6 +23,17 @@ PARTS = [("1-learn.md", "1 Learn"), ("2-do.md", "2 Do (labs)"), ("3-retrieve.md"
 OPT = re.compile(r"^- \(([A-D])\) (.*?) — (Correct|Incorrect)\. (.*)$")
 
 
+def card_of(s):
+    s = s.strip()
+    m = CARD.match(s)
+    if m:
+        return {"type": m.group(1), "level": m.group(2), "front": m.group(3).strip(), "back": m.group(4).strip()}
+    m = ALT.match(s)                                    # tolerated shape: "text **Back.** answer" (the gate flags it; the edition still shows the card)
+    if m:
+        return {"type": m.group(1), "level": m.group(2), "front": m.group(3).strip(), "back": re.sub(r"\s*`\{[AVP]\d+\}`\s*$", "", m.group(4)).strip()}
+    return None
+
+
 def parse_cards(topic):
     cards = []
     for f, _ in PARTS:
@@ -30,27 +41,47 @@ def parse_cards(topic):
         if not p.exists():
             continue
         for ln in p.read_text(encoding="utf-8").splitlines():
-            s = ln.strip()
-            m = CARD.match(s)
-            if m:
-                cards.append({"type": m.group(1), "level": m.group(2), "front": m.group(3).strip(), "back": m.group(4).strip(), "part": f})
-                continue
-            m = ALT.match(s)                                    # tolerated shape: "text **Back.** answer" (the gate flags it; the edition still shows the card)
-            if m:
-                cards.append({"type": m.group(1), "level": m.group(2), "front": m.group(3).strip(), "back": re.sub(r"\s*`\{[AVP]\d+\}`\s*$", "", m.group(4)).strip(), "part": f})
+            c = card_of(ln)
+            if c:
+                c["part"] = f
+                cards.append(c)
     return cards
 
 
-def hide_answers(md):
-    """Return markdown where drill answers and quiz explanations sit inside click-to-open blocks (HTML <details>), on the rendered copy only."""
+def hide_answers(md, decks):
+    """Rendered-copy changes: drill answers and quiz explanations go into click-to-open blocks, practice-lab solutions too, and each run of 3 or more card
+    lines becomes a deck placeholder (decks collects the cards of each run)."""
     out, i, lines = [], 0, md.split("\n")
     while i < len(lines):
         ln = lines[i]
+        if card_of(ln):
+            run = []
+            while i < len(lines) and card_of(lines[i]):
+                run.append(card_of(lines[i]))
+                i += 1
+            if len(run) >= 3:
+                decks.append(run)
+                out += ["", f"@@DECK{len(decks) - 1}@@", ""]
+            else:
+                out += [f"- [{c['type']}][{c['level']}] Front: {c['front']} Back: {c['back']}" for c in run]
+            continue
         if re.match(r"^\d+\. \*\*(Drill|Trace|Spot the bug)\*\*", ln) and " **Check.** " in ln:
             pre, post = ln.split(" **Check.** ", 1)
             out.append(f"{pre} <details><summary>Check yourself</summary>{html.escape(post)}</details>")
             i += 1
             continue
+        if ln.strip() == "**Solution.**":
+            j = i + 1
+            while j < len(lines) and lines[j].strip() == "":
+                j += 1
+            if j < len(lines) and lines[j].startswith("```"):
+                k = j + 1
+                while k < len(lines) and not lines[k].startswith("```"):
+                    k += 1
+                code = html.escape("\n".join(lines[j + 1:k]))
+                out += ["", f"<details><summary>Show a solution and its real output</summary><pre><code>{code}</code></pre></details>", ""]
+                i = k + 1
+                continue
         m = OPT.match(ln)
         if m:
             block = []
@@ -66,32 +97,37 @@ def hide_answers(md):
     return "\n".join(out)
 
 
-def deck_js(cards):
-    data = json.dumps(cards, ensure_ascii=False).replace("</", "<\\/")
-    return """
-<div id="deck"><div class="bar"><span id="count"></span>
-<select id="ftype"><option value="">all types</option></select><select id="flevel"><option value="">all levels</option></select>
-<button id="shuf">Shuffle</button><button id="reset">Start over</button></div>
-<div id="card" role="button" tabindex="0" aria-live="polite"><div id="side"></div><div id="text"></div><div class="hint">click the card or press Space to flip</div></div>
-<div class="bar"><button id="again">Again (see it later)</button><button id="known">Got it</button><span id="score"></span></div></div>
+def deck_html(cards, uid, title=""):
+    """A self-contained flip deck. uid keeps several decks on one page apart; all ids and the script are scoped to it."""
+    data = json.dumps([{k: c[k] for k in ("type", "level", "front", "back")} for c in cards], ensure_ascii=False).replace("</", "<\\/")
+    return ("""
+<div class="deck" id="%(u)s"><div class="bar"><b>%(t)s</b> <span class="count"></span>
+<select class="ftype"><option value="">all types</option></select><select class="flevel"><option value="">all levels</option></select>
+<button class="shuf">Shuffle</button><button class="reset">Start over</button></div>
+<div class="card" role="button" tabindex="0" aria-live="polite"><div class="side"></div><div class="text"></div><div class="hint">click the card or press Space to flip</div></div>
+<div class="bar"><button class="again">Again (see it later)</button><button class="known">Got it</button><span class="score"></span></div></div>
 <script>
 (function(){
-var ALL=%s, deck=ALL.slice(), i=0, flipped=false, known=0, again=0;
-function $(id){return document.getElementById(id)}
+var root=document.getElementById("%(u)s"), ALL=%(d)s, deck=ALL.slice(), i=0, flipped=false, known=0, again=0;
+function q(c){return root.querySelector("."+c)}
 function uniq(k){var s={};ALL.forEach(function(c){s[c[k]]=1});return Object.keys(s).sort()}
-["type","level"].forEach(function(k){uniq(k).forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v;$("f"+k).appendChild(o)})});
-function show(){ if(!deck.length){$("side").textContent="";$("text").textContent="No cards match.";$("count").textContent="";return}
- if(i>=deck.length){$("side").textContent="Done";$("text").textContent="You went through "+deck.length+" cards. Got it: "+known+". Again: "+again+".";$("count").textContent="";return}
- var c=deck[i]; $("side").textContent=(flipped?"Back":"Front")+"  ["+c.type+", "+c.level+"]"; $("text").textContent=flipped?c.back:c.front; $("count").textContent=(i+1)+" / "+deck.length; $("score").textContent="Got it "+known+" | Again "+again}
+["type","level"].forEach(function(k){uniq(k).forEach(function(v){var o=document.createElement("option");o.value=v;o.textContent=v;q("f"+k).appendChild(o)})});
+function show(){ if(!deck.length){q("side").textContent="";q("text").textContent="No cards match.";q("count").textContent="";return}
+ if(i>=deck.length){q("side").textContent="Done";q("text").textContent="You went through "+deck.length+" cards. Got it: "+known+". Again: "+again+".";q("count").textContent="";return}
+ var c=deck[i]; q("side").textContent=(flipped?"Back":"Front")+"  ["+c.type+", "+c.level+"]"; q("text").textContent=flipped?c.back:c.front; q("count").textContent=(i+1)+" / "+deck.length; q("score").textContent="Got it "+known+" | Again "+again}
 function flip(){ if(i<deck.length){flipped=!flipped;show()} }
 function next(ok){ if(i>=deck.length)return; if(ok)known++; else {again++; deck.push(deck[i])} i++; flipped=false; show() }
-function build(){var t=$("ftype").value,l=$("flevel").value; deck=ALL.filter(function(c){return (!t||c.type===t)&&(!l||c.level===l)}); i=0;flipped=false;known=0;again=0;show()}
-$("card").onclick=flip; $("card").onkeydown=function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}};
-$("known").onclick=function(){next(true)}; $("again").onclick=function(){next(false)};
-$("shuf").onclick=function(){for(var j=deck.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var x=deck[j];deck[j]=deck[k];deck[k]=x} i=0;flipped=false;show()};
-$("reset").onclick=build; $("ftype").onchange=build; $("flevel").onchange=build; build();
+function build(){var t=q("ftype").value,l=q("flevel").value; deck=ALL.filter(function(c){return (!t||c.type===t)&&(!l||c.level===l)}); i=0;flipped=false;known=0;again=0;show()}
+q("card").onclick=flip; q("card").onkeydown=function(e){if(e.key===" "||e.key==="Enter"){e.preventDefault();flip()}};
+q("known").onclick=function(){next(true)}; q("again").onclick=function(){next(false)};
+q("shuf").onclick=function(){for(var j=deck.length-1;j>0;j--){var k=Math.floor(Math.random()*(j+1));var x=deck[j];deck[j]=deck[k];deck[k]=x} i=0;flipped=false;show()};
+q("reset").onclick=build; q("ftype").onchange=build; q("flevel").onchange=build; build();
 })();
-</script>""" % data
+</script>""" % {"u": uid, "t": html.escape(title), "d": data})
+
+
+def deck_js(cards):                                       # kept for card_demos.py
+    return deck_html(cards, "deck-main", "")
 
 
 CSS = """:root{--bg:#fff;--fg:#1c1e21;--mut:#5a6270;--line:#d9dde3;--code:#f3f5f8;--acc:#1a5fb4;--warn:#fff4d6;--warnl:#e0c46c;--card:#f8fafc}
@@ -103,9 +139,9 @@ section{padding-top:22px;border-top:1px solid var(--line);margin-top:30px}.file{
 pre{background:var(--code);border:1px solid var(--line);border-radius:6px;padding:10px 12px;overflow-x:auto;font:13px/1.35 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace;font-size:.92em}
 table{border-collapse:collapse;display:block;overflow-x:auto;max-width:100%}th,td{border:1px solid var(--line);padding:5px 9px;text-align:left;vertical-align:top;font-size:14px}th{background:var(--code)}
 details{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:4px 10px;margin:6px 0;display:block}summary{cursor:pointer;color:var(--acc);font-size:14px}
-#deck{margin:14px 0}#deck .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}#deck button,#deck select{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--code);color:var(--fg);cursor:pointer}
-#card{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:170px;padding:18px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}#card:focus{outline:2px solid var(--acc)}
-#side{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}#text{font-size:18px;margin:10px 0}.hint{color:var(--mut);font-size:12px}"""
+.deck{margin:14px 0;border:1px solid var(--line);border-radius:12px;padding:10px 12px}.deck .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.deck button,.deck select{font:inherit;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--code);color:var(--fg);cursor:pointer}
+.deck .card{background:var(--card);border:1px solid var(--line);border-radius:12px;min-height:150px;padding:16px;cursor:pointer;display:flex;flex-direction:column;justify-content:center}.deck .card:focus{outline:2px solid var(--acc)}
+.deck .side{color:var(--mut);font-size:12px;text-transform:uppercase;letter-spacing:.05em}.deck .text{font-size:18px;margin:10px 0}.deck .hint{color:var(--mut);font-size:12px}.deck .count,.deck .score{color:var(--mut);font-size:13px}"""
 
 
 def page(title, body_html, banner, nav=""):
@@ -127,7 +163,8 @@ def main():
     title = a.title or (re.search(r'(?m)^title: "?(.*?)"?$', fm).group(1) if re.search(r'(?m)^title: ', fm) else topic.name)
     cards = parse_cards(topic)
     banner = ('<div class="banner"><b>Status: proposed. Unreviewed.</b> Checked by a gate (counts and structure), not yet read and accepted by a person. '
-              "Answers to drills and quizzes are hidden until you open them. The sample files for the labs are in <code>data/</code> next to this page.</div>")
+              "Answers to drills, quizzes and practice labs are hidden until you open them. Flashcards appear as flip cards where the page lists them, and all together in the Flashcards section. "
+              "The sample files for the labs are in <code>data/</code> next to this page.</div>")
     nav, secs = [], []
     md = markdown.Markdown(extensions=["tables", "fenced_code", "sane_lists"])
     sh = topic / "0-start-here.md"
@@ -135,17 +172,23 @@ def main():
         nav.append('<a href="#p-start">Start here</a>')
         secs.append(f'<section id="p-start"><div class="file">0-start-here.md</div>{md.reset().convert(sh.read_text(encoding="utf-8"))}</section>')
     nav.append('<a href="#p-deck">Flashcards</a>')
-    deck_sec = f'<section id="p-deck"><h2>Flashcards ({len(cards)} cards)</h2><p>Try to answer before you flip. "Again" puts the card back at the end of this round. Also available as <a href="cards.apkg">Anki deck</a> and <a href="cards.csv">CSV</a>.</p>{deck_js([{k: c[k] for k in ("type", "level", "front", "back")} for c in cards])}</section>'
-    secs.append(deck_sec)
+    secs.append(f'<section id="p-deck"><h2>Flashcards ({len(cards)} cards)</h2><p>Try to answer before you flip. "Again" puts the card back at the end of this round. Also available as <a href="cards.apkg">Anki deck</a> and <a href="cards.csv">CSV</a>.</p>{deck_html(cards, "deck-all", "All cards")}</section>')
+    n_inplace = 0
     for i, (f, label) in enumerate(PARTS):
         p = topic / f
         if not p.exists():
             continue
         txt = re.sub(r"^---\n.*?\n---\n", "", p.read_text(encoding="utf-8"), flags=re.S)
+        decks = []
+        rendered = md.reset().convert(hide_answers(txt, decks))
+        for k, run in enumerate(decks):
+            hd = f"Cards in this section: {len(run)}"
+            rendered = re.sub(rf"<p>@@DECK{k}@@</p>|@@DECK{k}@@", lambda m, run=run, i=i, k=k, hd=hd: deck_html(run, f"deck-{i}-{k}", hd), rendered, count=1)
+        n_inplace += len(decks)
         nav.append(f'<a href="#p{i}">{html.escape(label)}</a>')
-        secs.append(f'<section id="p{i}"><div class="file">{f}</div>{md.reset().convert(hide_answers(txt))}</section>')
+        secs.append(f'<section id="p{i}"><div class="file">{f}</div>{rendered}</section>')
     (out / "index.html").write_text(page(title, "".join(secs), banner, f"<nav>{''.join(nav)}</nav>"), encoding="utf-8")
-    (out / "flipdeck.html").write_text(page(title + ": flashcards", f"<h2>Flashcards ({len(cards)})</h2>" + deck_js([{k: c[k] for k in ("type", "level", "front", "back")} for c in cards]), banner), encoding="utf-8")
+    (out / "flipdeck.html").write_text(page(title + ": flashcards", f"<h2>Flashcards ({len(cards)})</h2>" + deck_html(cards, "deck-all", "All cards"), banner), encoding="utf-8")
     with open(out / "cards.csv", "w", newline="", encoding="utf-8") as fh:
         w = csv.writer(fh)
         for c in cards:
@@ -161,7 +204,7 @@ def main():
         shutil.copy(sh, out / "START-HERE.md")
     if (topic / "data").is_dir():
         shutil.copytree(topic / "data", out / "data", dirs_exist_ok=True)
-    print(f"edition: {out}  ({len(cards)} cards; index.html {(out / 'index.html').stat().st_size // 1024} KB)")
+    print(f"edition: {out}  ({len(cards)} cards, {n_inplace} in-place decks; index.html {(out / 'index.html').stat().st_size // 1024} KB)")
 
 
 if __name__ == "__main__":

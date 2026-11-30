@@ -88,6 +88,28 @@ def fill_lab(page, data, cfg):
     return page, problems
 
 
+def run_inline(cmds, data, cfg):
+    """Run short commands quoted in prose against the sample data. Returns the list of (command, reason) that are refused, fail or print nothing."""
+    bad = []
+    with tempfile.TemporaryDirectory() as td:
+        if data:
+            for f in Path(data).iterdir():
+                if f.is_file():
+                    shutil.copy(f, td)
+        for c in cmds:
+            if not allowed(c, cfg):
+                bad.append((c, "command not allowed"))
+                continue
+            try:
+                p = _run(c, td, cfg)
+            except subprocess.TimeoutExpired:
+                bad.append((c, "timeout"))
+                continue
+            if p.returncode != 0 or not p.stdout.strip():
+                bad.append((c, f"exit {p.returncode}" + (", empty output" if not p.stdout.strip() else "")))
+    return bad
+
+
 def run_lab(blocks, data, cfg):
     results = []
     with tempfile.TemporaryDirectory() as td:
