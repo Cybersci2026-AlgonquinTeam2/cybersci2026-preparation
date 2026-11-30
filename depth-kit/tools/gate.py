@@ -217,8 +217,15 @@ def main():
                 spans += [c for c in re.findall(r"`([^`]+)`", seg) if c.split() and c.split()[0] in cfg["labs"]["allow"] and len(c.split()) > 1]
             badex = L.run_inline(sorted(set(spans)), a.data, cfg)
             add("commands quoted in drill examples run on the shipped data and print something", not badex, f"{len(badex)} of {len(set(spans))} fail, e.g. {badex[:1]}")
+        qtext = texts.get("3-retrieve.md", "") + "\n" + texts.get("8-practice-bank.md", "")
+        badq = []
+        for qb in re.split(r"(?m)^(?=\*\*Q\d+\.)", qtext)[1:]:
+            marks = re.findall(r"(?m)^\s*- \([A-D]\) .*? — (right:|wrong:|Correct\.|Incorrect\.)", qb)
+            if len(marks) != 4 or sum(1 for m in marks if m in ("right:", "Correct.")) != 1:
+                badq.append(qb.splitlines()[0][:50])
+        add("every quiz question has four options, exactly one marked right/Correct. and the others wrong/Incorrect., each explained", not badq, f"{len(badq)} questions do not, e.g. {badq[:1]}")
         pb = texts.get("8-practice-bank.md", "")
-        pls = re.findall(r"(?ms)^### Practice lab P\d+\..*?(?=^### |^## |\Z)", pb)
+        pls =re.findall(r"(?ms)^### Practice lab P\d+\..*?(?=^### |^## |\Z)", pb)
         good = [p for p in pls if "**Success looks like.**" in p and "```lab" in p and re.search(r"(?m)^\s*- Hint 4", p)]
         add(f"practice bank has {T['min_practice_labs']}+ hands-on practice labs (task, success shape, four hints, solution)", len(good) >= T["min_practice_labs"], f"{len(pls)} found, {len(good)} complete")
         part2 = {c for b in L.lab_blocks(texts.get("2-do.md", "")) for c, _ in b}

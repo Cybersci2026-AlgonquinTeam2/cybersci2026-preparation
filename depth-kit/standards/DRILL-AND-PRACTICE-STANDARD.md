@@ -42,5 +42,15 @@ $ <command>
 ## 3. "More cards" shows the cards (learner edition)
 The cards in a section such as `## C5. More cards` are shown in that section as flip cards, in place, with Got it / Again, and also in the deck at the top. A section that only lists text lines does not count as flashcards. The source stays one card per line (see the flashcard standard) so the gate and the Anki export can read it.
 
+## 4. Quiz shape (gate)
+```
+**Q1.** <question>
+- (A) <option> — Correct. <why it is right>
+- (B) <option> — Incorrect. <why it fails>
+- (C) <option> — Incorrect. <why it fails>
+- (D) <option> — Incorrect. <why it fails>
+```
+Four options, exactly one marked `Correct.`, each explained after the dash. (`— right:` and `— wrong:` are accepted as the same marks.) The learner edition hides the marks and explanations behind one click per question; a quiz written any other way cannot be hidden and gives its answer away. Distractors come from real misconceptions.
+
 ## What the gate does not check
 Whether an example teaches, whether a task is interesting, whether a practice lab is the right size. The owner reads a sample of every topic's drills and practice labs.

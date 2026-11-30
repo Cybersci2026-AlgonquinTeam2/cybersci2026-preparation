@@ -1,6 +1,6 @@
 # Portable standard: generating comprehensive learning content with local models first (a delegated agent is an optional lane)
 
-Status: proposed, 2026-11-30. Version 2.2 (adds the delegated-agent lane, the learner package and edition, and the flashcard, drill and practice rules; see the change log in section 16). Version 2.0 (v1.0 assumed a frontier model for reference pages; v2.0 removes that dependency). A project-independent standard for any repository that generates study material (certification prep, CTF training, technical courses) using only models that run on hardware you control, plus deterministic tools and a human owner. It is distilled from two efforts: the credential content factory (grounding, lanes, status ladder, adaptive-mastery rules) and the cybersci-prep depth pilot (the multi-part topic package, the executable gate, the local-model trial). Where a project has a narrower standard, the narrower one wins for its own detail; this document supplies the contract and the mechanisms.
+Status: proposed, 2026-11-30. Version 2.3 (adds the delegated-agent lane and operating model, the learner package and edition, the flashcard, drill, practice and quiz rules, and the review lane; see the change log in section 16). Version 2.0 (v1.0 assumed a frontier model for reference pages; v2.0 removes that dependency). A project-independent standard for any repository that generates study material (certification prep, CTF training, technical courses) using only models that run on hardware you control, plus deterministic tools and a human owner. It is distilled from two efforts: the credential content factory (grounding, lanes, status ladder, adaptive-mastery rules) and the cybersci-prep depth pilot (the multi-part topic package, the executable gate, the local-model trial). Where a project has a narrower standard, the narrower one wins for its own detail; this document supplies the contract and the mechanisms.
 
 **Frontier models are optional, never required.** A project may use one for any lane in section 3; if it does, it records provenance exactly as for a local model and the project's gates apply unchanged. Nothing in this standard depends on one.
 
@@ -36,6 +36,8 @@ Roles are jobs, not model names. One model can hold several roles if the indepen
 | Owner | writes or edits the first seeds, reads promoted pages, makes accept decisions | you, or a person you name | none |
 | Delegated agent (optional lane) | does a whole drafting or revision task through a restricted runner: fixed prompt, one task at a time, a daily budget, a timeout and a kill switch the agent cannot edit | a hosted coding agent or a local one | change the gate, a threshold or the config; write status; approve anything |
 | Fixer (deterministic) | does the repairs code can do exactly: drop lab commands that do not run, drop unknown rule tags, turn an ungrounded quote into `VERIFY`, build the mastery rows from a template, add missing data files and the start-here page | no model (a model may write one short sentence inside a template) | write new subject facts |
+
+**Operating model (owner decision, 2026-11-30).** Where an agent is the drafter, the agent also revises and reviews; the orchestrating model (or person) is the control and orchestration plane only. The control plane writes and changes standards and gate checks (each with a passing and a failing control), writes task briefs, queues and sequences tasks within a budget, runs deterministic verification (the gate, a diff against the original that shows only the allowed lines changed, every quoted command run on the shipped data, validation of review findings, planted-defect scoring), reports honestly and keeps the record. It does not draft, rewrite or review content, and it does not judge teaching quality by reading pages: a statement about a page's quality comes from a review run whose findings a program has validated, and then from the owner's read. If a task is content it goes to the agent; if it is a rule or a check it belongs to the control plane.
 
 **Delegated-agent lane.** A project may run a coding agent as the drafter instead of a local model. The gate does not care who drafted: the same checks run, provenance is recorded the same way (agent and model as far as known, commands run, every gate run with its time and result), and the page stays `proposed` until the owner accepts it. Pilot evidence, one topic each and not a general claim: a hosted agent produced two pages that passed the gate in about 25 and 10 minutes; a local 32-billion-parameter model needed more than nine hours plus repair and top-up passes to reach one failed check on the first topic. Speed is not quality: the first agent page passed the gate and still read like terse notes (section 8, Appendix B). Check the agent provider's terms before using its output as training data.
 
@@ -125,6 +127,15 @@ A page may reach `cross-reviewed` only after a review that is independent in a d
 
 A cross-review is advisory. It never changes the page, never promotes it alone, and does not replace the owner.
 
+### 9.1 Reviews by the delegated agent
+
+A review is a task for the agent, run blind, with this shape (`tools/make_review_bundle.py`, `tools/review_check.py`):
+- One bundle holds two packages with neutral labels. One is a clean copy of a real package; the other is a copy of a different real package with defects planted on purpose (a flipped quiz verdict, a removed hint, a claim with an unrelated quote, an off-topic sentence, a skip-word, a negated sentence). Which label is which is written only where the reviewer cannot read it.
+- The reviewer writes findings, each quoting an exact line, with a category (correctness, standards, teaching quality, consistency, scope), the rule, a severity, the problem and a fix. A program discards every finding whose quote is not in the named file.
+- The reviewer is trusted only if it finds at least half of the planted defects (recall); below that its findings are not used and the review is rerun or done another way.
+- Valid findings become a separate revision task for the agent; the control plane then verifies the result by the gate and a diff. A reviewer never edits, and a drafter never reviews its own page in the same run.
+- The honest limit: when the reviewer and the drafter are the same model family, the review is not independent. The blind run, the planted-defect control and the owner's read before `accepted` are the mitigations; say so in the record.
+
 ## 10. Status ladder and record-keeping
 
 | Status | Meaning | Required |
@@ -208,6 +219,7 @@ Added in version 2.2: `tools/finalize.py`, `tools/build_edition.py`, `tools/card
 Version this document with the content. A change to a gate, a threshold or a status rule updates the standard in the same commit and says why. A conflict between this document and a narrower project standard is a defect to fix in one of them, not a rule to work around.
 
 ### Change log
+- **2.3 (2026-11-30).** Operating model: the delegated agent does content, revision and review; the orchestrator is the control plane only (section 3). Review lane with a blind bundle, quote validation and planted-defect recall (section 9.1). Quiz shape pinned and gated (drill and practice standard, section 4).
 - **2.2 (2026-11-30).** Delegated-agent lane and the deterministic Fixer role (section 3). Learner package: `data/` and `0-start-here.md` (sections 4, 8.9, 11.1). Flashcard standard v1.0 and gate checks 10. Drill and practice standard v1.0 and gate checks 11 and 12. Learner edition and card demos (11.1). New checks ship with controls (section 8). Lessons 10 to 14 (Appendix B). Why: the first pages written by a hosted agent passed the version 2.1 gate and were then read by the owner, who found the gaps named in section 8.
 - **2.0 (2026-11-26).** Removed the dependency on a frontier model; local-only workflow.
 

@@ -68,7 +68,7 @@ def m_quiz(text, name):
                     break
                 if re.match(r"\s*- \([A-D]\) ", lines[j]):
                     opts.append((j, lines[j]))
-            right = [o for o in opts if "— right:" in o[1]]
+            right = [o for o in opts if "— right:" in o[1] or "— Correct." in o[1]]
             if opts and len(right) != 1:
                 f.append({"file": name, "quote": opts[-1][1].strip()[:180], "rule_or_source": "a quiz question has exactly one right option", "severity": "high",
                           "why": f"{len(right)} options are marked right", "method": "mechanical"})

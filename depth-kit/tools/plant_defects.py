@@ -48,6 +48,8 @@ def flip_verdict(lines, blocked):
     for i, ln in enumerate(lines):
         if re.match(r"\s*- \([A-D]\) .* — right:", ln) and free(i, blocked):
             return i, ln.replace("— right:", "— wrong:", 1), ln
+        if re.match(r"\s*- \([A-D]\) .* — Correct\.", ln) and free(i, blocked):          # the shape agents write
+            return i, ln.replace("— Correct.", "— Incorrect.", 1), ln
 
 
 def drop_hint4(lines, blocked):
