@@ -1,0 +1,98 @@
+{
+  "id": "K-PRC01",
+  "title": "Reading a process listing with awk and sort",
+  "category": "TXT",
+  "level": "L1",
+  "audience": "a visual learner who finished K-GEN01 and wants to read system listings",
+  "focus": "reading a column-aligned process listing: who runs the most processes, which processes use the most CPU and memory, and totals per user",
+  "data": {
+    "procs.txt": "whitespace-aligned process listing, a header line USER PID CPU MEM COMMAND then 24 rows; fields are separated by runs of spaces, not commas; users root, www, alice, bob, postgres."
+  },
+  "lab_questions": [
+    "how many processes each user runs",
+    "the five processes with the highest CPU",
+    "total memory used per user",
+    "how many processes are named nginx",
+    "the user with the most total CPU"
+  ],
+  "allowed_tools": [
+    "awk",
+    "sort",
+    "uniq",
+    "head",
+    "tail",
+    "grep",
+    "cut",
+    "wc",
+    "tr",
+    "column",
+    "cat"
+  ],
+  "avoid": [
+    "jq",
+    "any security tool",
+    "any attack technique: this page is about reading and reshaping text data only",
+    "network access"
+  ],
+  "pack_sources": [
+    {
+      "type": "command_help",
+      "tool": "awk"
+    },
+    {
+      "type": "command_help",
+      "tool": "sort"
+    },
+    {
+      "type": "command_help",
+      "tool": "uniq"
+    },
+    {
+      "type": "command_help",
+      "tool": "head"
+    },
+    {
+      "type": "command_help",
+      "tool": "tail"
+    },
+    {
+      "type": "command_help",
+      "tool": "grep"
+    },
+    {
+      "type": "command_help",
+      "tool": "cut"
+    },
+    {
+      "type": "command_help",
+      "tool": "wc"
+    },
+    {
+      "type": "command_help",
+      "tool": "tr"
+    },
+    {
+      "type": "command_help",
+      "tool": "column"
+    }
+  ],
+  "keywords": [
+    "process",
+    "column",
+    "awk",
+    "sort -n",
+    "cpu",
+    "memory",
+    "user",
+    "uniq -c"
+  ],
+  "must_not_contain": [
+    "sales.csv",
+    "messy.csv",
+    "access.log",
+    "events.json",
+    "users_old.txt",
+    "users_new.txt"
+  ],
+  "data_script": "example/data/make_sample.py"
+}

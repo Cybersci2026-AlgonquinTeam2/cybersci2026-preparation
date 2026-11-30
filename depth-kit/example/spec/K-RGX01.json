@@ -1,0 +1,93 @@
+{
+  "id": "K-RGX01",
+  "title": "Regular expressions with grep -E and sed",
+  "category": "TXT",
+  "level": "L2",
+  "audience": "a visual learner who finished K-GEN01 and K-LOG01 and now wants to write patterns on purpose",
+  "focus": "writing patterns for a web log: match a family of status codes, an address range, a file extension, and pull one piece out of a line",
+  "data": {
+    "access.log": "web server access log in the combined format, 300 lines, one request per line. Whitespace-separated fields: $1 client IP, $4 start of the timestamp such as [26/Nov/2026:09:00:15, $6 the quoted method such as \"GET, $7 the path, $9 the HTTP status code, $10 the response size in bytes."
+  },
+  "lab_questions": [
+    "lines whose status is any 4xx code",
+    "requests from addresses 10.0.1.2 to 10.0.1.9",
+    "requests for paths ending in .js",
+    "print only the path part of each request line",
+    "count requests for /products followed by a number"
+  ],
+  "allowed_tools": [
+    "grep",
+    "sed",
+    "awk",
+    "sort",
+    "uniq",
+    "cut",
+    "head",
+    "wc",
+    "cat",
+    "tr"
+  ],
+  "avoid": [
+    "jq",
+    "any security tool",
+    "any attack technique: this page is about reading and reshaping text data only",
+    "network access"
+  ],
+  "pack_sources": [
+    {
+      "type": "command_help",
+      "tool": "grep"
+    },
+    {
+      "type": "command_help",
+      "tool": "sed"
+    },
+    {
+      "type": "command_help",
+      "tool": "awk"
+    },
+    {
+      "type": "command_help",
+      "tool": "sort"
+    },
+    {
+      "type": "command_help",
+      "tool": "uniq"
+    },
+    {
+      "type": "command_help",
+      "tool": "cut"
+    },
+    {
+      "type": "command_help",
+      "tool": "head"
+    },
+    {
+      "type": "command_help",
+      "tool": "wc"
+    },
+    {
+      "type": "command_help",
+      "tool": "tr"
+    }
+  ],
+  "keywords": [
+    "regular expression",
+    "grep -E",
+    "anchor",
+    "character class",
+    "sed -n",
+    "group",
+    "escape",
+    "quantifier"
+  ],
+  "must_not_contain": [
+    "sales.csv",
+    "messy.csv",
+    "procs.txt",
+    "events.json",
+    "users_old.txt",
+    "users_new.txt"
+  ],
+  "data_script": "example/data/make_sample.py"
+}

@@ -1,0 +1,83 @@
+{
+  "id": "K-AWK01",
+  "title": "awk programs: variables, arrays and END blocks",
+  "category": "TXT",
+  "level": "L2",
+  "audience": "a visual learner who finished K-GEN01 and K-CSV01 and wants to write small awk programs",
+  "focus": "writing short awk programs on a table: running totals, sums per key with an array, minimum and maximum, and a formatted report",
+  "data": {
+    "sales.csv": "comma-separated table, a header line then 60 data rows; columns date,region,item,qty,price (no quotes); regions north, south, east, west; items apple, banana, cherry, date, elderberry; price is per unit."
+  },
+  "lab_questions": [
+    "the sum of qty with a BEGIN and END block",
+    "total qty per region using an array",
+    "the largest single qty and the row it came from",
+    "a report line per item with printf",
+    "the number of rows where price is above 4"
+  ],
+  "allowed_tools": [
+    "awk",
+    "sort",
+    "head",
+    "tail",
+    "cat",
+    "wc",
+    "cut",
+    "printf"
+  ],
+  "avoid": [
+    "jq",
+    "any security tool",
+    "any attack technique: this page is about reading and reshaping text data only",
+    "network access"
+  ],
+  "pack_sources": [
+    {
+      "type": "command_help",
+      "tool": "awk"
+    },
+    {
+      "type": "command_help",
+      "tool": "sort"
+    },
+    {
+      "type": "command_help",
+      "tool": "head"
+    },
+    {
+      "type": "command_help",
+      "tool": "tail"
+    },
+    {
+      "type": "command_help",
+      "tool": "wc"
+    },
+    {
+      "type": "command_help",
+      "tool": "cut"
+    },
+    {
+      "type": "command_help",
+      "tool": "printf"
+    }
+  ],
+  "keywords": [
+    "awk",
+    "BEGIN",
+    "END",
+    "array",
+    "NR",
+    "printf",
+    "-F",
+    "variable"
+  ],
+  "must_not_contain": [
+    "messy.csv",
+    "procs.txt",
+    "access.log",
+    "events.json",
+    "users_old.txt",
+    "users_new.txt"
+  ],
+  "data_script": "example/data/make_sample.py"
+}

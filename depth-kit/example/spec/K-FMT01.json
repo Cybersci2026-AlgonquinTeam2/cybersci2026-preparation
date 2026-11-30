@@ -1,0 +1,104 @@
+{
+  "id": "K-FMT01",
+  "title": "Building small reports: printf, column, paste, nl, tac and rev",
+  "category": "TXT",
+  "level": "L1",
+  "audience": "a visual learner who finished K-GEN01 and wants tidy output",
+  "focus": "shaping output so a person can read it: aligned columns, numbered lines, reversed order, two files side by side, and a header and a footer around a result",
+  "data": {
+    "sales.csv": "comma-separated table, a header line then 60 data rows; columns date,region,item,qty,price (no quotes); regions north, south, east, west; items apple, banana, cherry, date, elderberry; price is per unit.",
+    "procs.txt": "whitespace-aligned process listing, a header line USER PID CPU MEM COMMAND then 24 rows; fields are separated by runs of spaces, not commas; users root, www, alice, bob, postgres."
+  },
+  "lab_questions": [
+    "number the lines of a file",
+    "show a file with its last line first",
+    "align the sales table into columns",
+    "put two columns from different commands side by side",
+    "print a result with a header line and a count footer"
+  ],
+  "allowed_tools": [
+    "printf",
+    "column",
+    "paste",
+    "nl",
+    "tac",
+    "rev",
+    "cut",
+    "sort",
+    "head",
+    "tail",
+    "cat",
+    "echo",
+    "wc"
+  ],
+  "avoid": [
+    "jq",
+    "any security tool",
+    "any attack technique: this page is about reading and reshaping text data only",
+    "network access"
+  ],
+  "pack_sources": [
+    {
+      "type": "command_help",
+      "tool": "column"
+    },
+    {
+      "type": "command_help",
+      "tool": "paste"
+    },
+    {
+      "type": "command_help",
+      "tool": "nl"
+    },
+    {
+      "type": "command_help",
+      "tool": "tac"
+    },
+    {
+      "type": "command_help",
+      "tool": "rev"
+    },
+    {
+      "type": "command_help",
+      "tool": "cut"
+    },
+    {
+      "type": "command_help",
+      "tool": "sort"
+    },
+    {
+      "type": "command_help",
+      "tool": "head"
+    },
+    {
+      "type": "command_help",
+      "tool": "tail"
+    },
+    {
+      "type": "command_help",
+      "tool": "wc"
+    },
+    {
+      "type": "command_help",
+      "tool": "printf"
+    }
+  ],
+  "keywords": [
+    "printf",
+    "column -t",
+    "paste",
+    "nl",
+    "tac",
+    "rev",
+    "align",
+    "format"
+  ],
+  "must_not_contain": [
+    "messy.csv",
+    "access.log",
+    "events.json",
+    "users_old.txt",
+    "users_new.txt"
+  ],
+  "data_script": "example/data/make_sample.py"
+}

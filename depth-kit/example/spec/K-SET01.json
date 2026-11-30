@@ -1,0 +1,88 @@
+{
+  "id": "K-SET01",
+  "title": "Comparing lists: sort, uniq, comm and join",
+  "category": "TXT",
+  "level": "L2",
+  "audience": "a visual learner who finished K-GEN01 and wants to compare two lists exactly",
+  "focus": "comparing last month's and this month's user lists: who joined, who left, who stayed, who is duplicated, and how to be sure the lists are in the right order first",
+  "data": {
+    "users_old.txt": "one user name per line, 16 lines, not sorted, a few names appear twice; the list as it was last month.",
+    "users_new.txt": "one user name per line, 15 lines, not sorted, a few names appear twice; the list as it is now. Most names are in users_old.txt too; some are new and some are gone."
+  },
+  "lab_questions": [
+    "names that appear only in the new list",
+    "names that appear only in the old list",
+    "names in both lists",
+    "names that appear more than once in one list",
+    "how many distinct names are in each list"
+  ],
+  "allowed_tools": [
+    "sort",
+    "uniq",
+    "comm",
+    "join",
+    "wc",
+    "head",
+    "cat",
+    "tr",
+    "paste"
+  ],
+  "avoid": [
+    "jq",
+    "any security tool",
+    "any attack technique: this page is about reading and reshaping text data only",
+    "network access"
+  ],
+  "pack_sources": [
+    {
+      "type": "command_help",
+      "tool": "sort"
+    },
+    {
+      "type": "command_help",
+      "tool": "uniq"
+    },
+    {
+      "type": "command_help",
+      "tool": "comm"
+    },
+    {
+      "type": "command_help",
+      "tool": "join"
+    },
+    {
+      "type": "command_help",
+      "tool": "wc"
+    },
+    {
+      "type": "command_help",
+      "tool": "head"
+    },
+    {
+      "type": "command_help",
+      "tool": "tr"
+    },
+    {
+      "type": "command_help",
+      "tool": "paste"
+    }
+  ],
+  "keywords": [
+    "comm",
+    "sort -u",
+    "uniq -d",
+    "join",
+    "set",
+    "sorted input",
+    "duplicate",
+    "difference"
+  ],
+  "must_not_contain": [
+    "sales.csv",
+    "messy.csv",
+    "procs.txt",
+    "access.log",
+    "events.json"
+  ],
+  "data_script": "example/data/make_sample.py"
+}

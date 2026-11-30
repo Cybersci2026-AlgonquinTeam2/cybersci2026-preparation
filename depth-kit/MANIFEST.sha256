@@ -3,7 +3,7 @@ cecbc060331858ddfb3fee085b2811ac56d80f61c98746df46d695ec462b7476 *./README.md
 6f4eac3c29af8dacd1df3985b23bc7e39baeb020db79cf448816e59ad30d7cc9 *./config/credential-factory.project.json
 f0e1f9112623360b4aad7a30f96a9430059116e7f7f3ae6aa9d12088075dc17f *./config/project.json
 4e1360e01f9de7b8c30f7a822bac64bbc4dc695116ee333242865860cf2dcccf *./config/rule-catalog.json
-cfc3867c45cbac0ef9235d2b064ec2eb90881ff2cde6d72a0ca7dfd858d341b2 *./example/data/make_sample.py
+e152fdfd50e5ee32cf4105ad64e26ba3b68782b5a2555c22e116787de913bc1c *./example/data/make_sample.py
 f62542bab21d267b32b6434f809bb3e6440c61b77c3a90748f0aa59b7fd0475b *./example/seed/K-GEN01/1-learn.md
 ddcbe17e75c76e2d84a4b3fd3b7cee24678dbdcfd85c6ad6d9414a00d1a0a49b *./example/seed/K-GEN01/2-do.md
 16f17f4a91d8a6c691375535f0128d591b9a27146a05dfda6581183d2c6eb91e *./example/seed/K-GEN01/3-retrieve.md
@@ -13,7 +13,16 @@ e3e3e77902f40d19780f593f6b3a9f9a47dc93f42d2e6f05a59092c80489b84c *./example/seed
 6b661cc5e8bb7c20ec14942a38e794ea78b5c168d886da90cff94995492d4180 *./example/seed/K-GEN01/7-cases-and-projects.md
 63cc1e337a7b870c7f1dfcb5fe967f4974c16413be166a109742171e73f3da68 *./example/seed/K-GEN01/8-practice-bank.md
 ffa6f0a4b80759b3c32d39941f125296f386ce721ad8e6a7e820016623dd0ac1 *./example/seed/K-GEN01/9-extended-reference.md
+5ecb695b703ba410069da2cfe58fe6714b47d3841362f6ed1e53bcd0d13dca57 *./example/spec/K-AWK01.json
+35ae92b9dbd5d17ee881f7df9581035953db71e76a7259ed1864b08844091a2f *./example/spec/K-CSV01.json
+9836ac1f593c6203a67108de3d31b884eff02f277e39625de713907ec1ea074e *./example/spec/K-FMT01.json
+f270619f0481380722ccc4f2ef212f486d03ba370dc39524a8b60dfb6fdef19f *./example/spec/K-JSN01.json
 110c93a7ab815efa20158ace825459df4a59b8f3233b470f94ad5382b171363c *./example/spec/K-LOG01.json
+2224f8f8e342713abe9d31c5f222e3fdc630cbc155237c51340b73c4b35ec496 *./example/spec/K-PRC01.json
+349c8ace6114d4a29efe1fc0bdd711c1ec6e00ba5746f4208bb6e9641bb88341 *./example/spec/K-RGX01.json
+457e15007da6731279839bfb901032ca614dbb52fa844f4125eb0dd1131763e4 *./example/spec/K-SET01.json
+45309f493e332b6c4fb30c7392ce42bb08e984d597ef66b90d5c2c61e78a4003 *./example/spec/K-TXT01.json
+456282cacf0d5550194316f2ff4193308da7ebd03879ce6f4ac2c743d6f17267 *./example/spec/make_specs.py
 70bc4f063310fb2f5a7b43bd2d1d7b7282ee3de6319ddf19d428141aa9573a61 *./standards/PORTABLE-LEARNING-CONTENT-STANDARD.md
 eda48fa9d68451f65ed310d0eb69c1869d448df31b2b6792f5489140f17f02e1 *./standards/TOPIC-PACKAGE-SPEC.md
 c0f4a6876cc77af91d3150ee215bc9ea7ecc2248d383bef11a8fd691d8339b88 *./templates/backlog.template.csv

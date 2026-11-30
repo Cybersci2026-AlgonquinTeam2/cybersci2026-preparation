@@ -1,0 +1,93 @@
+{
+  "id": "K-TXT01",
+  "title": "Cleaning messy text with sed and tr",
+  "category": "TXT",
+  "level": "L2",
+  "audience": "a visual learner who finished K-GEN01 and meets awkward real data for the first time",
+  "focus": "turning an awkward CSV into clean data: drop blank and repeated header lines, trim stray spaces, make the case consistent, and find rows with a missing value",
+  "data": {
+    "messy.csv": "9 lines of deliberately awkward CSV with the header date,region,item,qty,price: one blank line, a second copy of the header line, a quoted field containing a comma (\"cherry, dark\"), a leading space before ' south', a mixed-case region 'North', and one row with an empty qty."
+  },
+  "lab_questions": [
+    "remove the blank line",
+    "keep only the first header line",
+    "remove the leading space before ' south'",
+    "make the region column all lower case",
+    "list the rows whose qty is empty"
+  ],
+  "allowed_tools": [
+    "sed",
+    "tr",
+    "grep",
+    "awk",
+    "sort",
+    "uniq",
+    "wc",
+    "head",
+    "cat",
+    "cut"
+  ],
+  "avoid": [
+    "jq",
+    "any security tool",
+    "any attack technique: this page is about reading and reshaping text data only",
+    "network access"
+  ],
+  "pack_sources": [
+    {
+      "type": "command_help",
+      "tool": "sed"
+    },
+    {
+      "type": "command_help",
+      "tool": "tr"
+    },
+    {
+      "type": "command_help",
+      "tool": "grep"
+    },
+    {
+      "type": "command_help",
+      "tool": "awk"
+    },
+    {
+      "type": "command_help",
+      "tool": "sort"
+    },
+    {
+      "type": "command_help",
+      "tool": "uniq"
+    },
+    {
+      "type": "command_help",
+      "tool": "wc"
+    },
+    {
+      "type": "command_help",
+      "tool": "head"
+    },
+    {
+      "type": "command_help",
+      "tool": "cut"
+    }
+  ],
+  "keywords": [
+    "sed",
+    "tr",
+    "blank line",
+    "header",
+    "trim",
+    "lower case",
+    "empty",
+    "substitute"
+  ],
+  "must_not_contain": [
+    "sales.csv",
+    "procs.txt",
+    "access.log",
+    "events.json",
+    "users_old.txt",
+    "users_new.txt"
+  ],
+  "data_script": "example/data/make_sample.py"
+}

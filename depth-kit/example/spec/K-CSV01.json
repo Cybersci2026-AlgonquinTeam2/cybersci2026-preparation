@@ -1,0 +1,93 @@
+{
+  "id": "K-CSV01",
+  "title": "Tables in plain text: CSV analysis with cut, sort, uniq and awk",
+  "category": "TXT",
+  "level": "L2",
+  "audience": "a visual learner who finished K-GEN01 (pipes, cut, sort, uniq, grep, awk basics)",
+  "focus": "reading a sales table: totals and counts per region and per item, the biggest sales, and the average price, using only text tools",
+  "data": {
+    "sales.csv": "comma-separated table, a header line then 60 data rows; columns date,region,item,qty,price (no quotes); regions north, south, east, west; items apple, banana, cherry, date, elderberry; price is per unit."
+  },
+  "lab_questions": [
+    "how many rows per region",
+    "total quantity sold per item, largest first",
+    "total revenue (qty times price) per region",
+    "which five rows have the largest quantity",
+    "the average price per unit for each item"
+  ],
+  "allowed_tools": [
+    "grep",
+    "awk",
+    "cut",
+    "sort",
+    "uniq",
+    "head",
+    "tail",
+    "wc",
+    "cat",
+    "tr"
+  ],
+  "avoid": [
+    "jq",
+    "any security tool",
+    "any attack technique: this page is about reading and reshaping text data only",
+    "network access"
+  ],
+  "pack_sources": [
+    {
+      "type": "command_help",
+      "tool": "grep"
+    },
+    {
+      "type": "command_help",
+      "tool": "awk"
+    },
+    {
+      "type": "command_help",
+      "tool": "cut"
+    },
+    {
+      "type": "command_help",
+      "tool": "sort"
+    },
+    {
+      "type": "command_help",
+      "tool": "uniq"
+    },
+    {
+      "type": "command_help",
+      "tool": "head"
+    },
+    {
+      "type": "command_help",
+      "tool": "tail"
+    },
+    {
+      "type": "command_help",
+      "tool": "wc"
+    },
+    {
+      "type": "command_help",
+      "tool": "tr"
+    }
+  ],
+  "keywords": [
+    "csv",
+    "field",
+    "awk",
+    "sort",
+    "uniq -c",
+    "revenue",
+    "header",
+    "-F"
+  ],
+  "must_not_contain": [
+    "messy.csv",
+    "procs.txt",
+    "access.log",
+    "events.json",
+    "users_old.txt",
+    "users_new.txt"
+  ],
+  "data_script": "example/data/make_sample.py"
+}

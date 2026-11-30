@@ -1,0 +1,77 @@
+{
+  "id": "K-JSN01",
+  "title": "Reading JSON with jq",
+  "category": "TXT",
+  "level": "L2",
+  "audience": "a visual learner who finished K-GEN01 and meets structured data for the first time",
+  "focus": "asking a JSON list of events questions: which failed, how many of each action, which users appear, and which events carry a given tag",
+  "data": {
+    "events.json": "one JSON array of 12 event objects, each with the keys id (number), user (string), action (one of login, logout, upload, delete, view), ok (true or false) and tags (an array of strings)."
+  },
+  "lab_questions": [
+    "the events where ok is false",
+    "how many events per action",
+    "the distinct user names, sorted",
+    "the ids of events that have the tag admin",
+    "each event as one line: user and action"
+  ],
+  "allowed_tools": [
+    "jq",
+    "sort",
+    "uniq",
+    "wc",
+    "head",
+    "cat",
+    "tr"
+  ],
+  "avoid": [
+    "any security tool",
+    "any attack technique: this page is about reading and reshaping text data only",
+    "network access"
+  ],
+  "pack_sources": [
+    {
+      "type": "command_help",
+      "tool": "jq"
+    },
+    {
+      "type": "command_help",
+      "tool": "sort"
+    },
+    {
+      "type": "command_help",
+      "tool": "uniq"
+    },
+    {
+      "type": "command_help",
+      "tool": "wc"
+    },
+    {
+      "type": "command_help",
+      "tool": "head"
+    },
+    {
+      "type": "command_help",
+      "tool": "tr"
+    }
+  ],
+  "keywords": [
+    "jq",
+    "json",
+    "filter",
+    "select",
+    "array",
+    "object",
+    "key",
+    "pipe"
+  ],
+  "must_not_contain": [
+    "sales.csv",
+    "messy.csv",
+    "procs.txt",
+    "access.log",
+    "users_old.txt",
+    "users_new.txt"
+  ],
+  "data_script": "example/data/make_sample.py"
+}

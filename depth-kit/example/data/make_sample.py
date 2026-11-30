@@ -50,3 +50,25 @@ pl = ["USER       PID  CPU  MEM COMMAND"]
 for i in range(24):
     pl.append(f"{r2.choice(users):<8} {1000 + i * 37:>6} {r2.randint(0, 95):>4} {r2.randint(1, 60):>4} {r2.choice(cmds)}")
 (d / "procs.txt").write_text("\n".join(pl) + "\n")
+
+# events.json: one JSON array for jq labs (fixed seed)
+import json
+r3 = random.Random(11)
+acts = ["login", "logout", "upload", "delete", "view"]
+who = ["alice", "bob", "carol", "dave", "erin"]
+tags = ["admin", "mobile", "web", "api", "beta"]
+ev = [{"id": 100 + i, "user": r3.choice(who), "action": r3.choice(acts), "ok": r3.random() > 0.3, "tags": r3.sample(tags, r3.randint(0, 2))} for i in range(12)]
+(d / "events.json").write_text(json.dumps(ev, indent=2) + "\n")
+
+# users_old.txt and users_new.txt: two unsorted name lists with overlap and a few repeats, for comm/join/uniq labs (fixed seed)
+r4 = random.Random(13)
+pool = ["alice", "bob", "carol", "dave", "erin", "frank", "grace", "heidi", "ivan", "judy", "mallory", "niaj", "olivia", "peggy", "rupert", "sybil", "trent", "victor", "walter", "zoe"]
+old = r4.sample(pool, 14)
+old += [old[1], old[5]]
+r4.shuffle(old)
+keep = r4.sample(old[:], 10)
+new = list(dict.fromkeys(keep)) + r4.sample([n for n in pool if n not in old], 3)
+new += [new[0], new[3]]
+r4.shuffle(new)
+(d / "users_old.txt").write_text("\n".join(old) + "\n")
+(d / "users_new.txt").write_text("\n".join(new) + "\n")
